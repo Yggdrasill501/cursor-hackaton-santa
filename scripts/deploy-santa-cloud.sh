@@ -41,8 +41,9 @@ ENV
 fi
 
 corepack enable
-COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm install --frozen-lockfile --filter @repo/api... --filter @repo/db
+COREPACK_ENABLE_DOWNLOAD_PROMPT=0 pnpm install --frozen-lockfile --filter @repo/api... --filter @repo/db...
 pnpm db:migrate
+pnpm db:seed
 
 install -m 644 infra/santa-cloud/blinder-api.service /etc/systemd/system/blinder-api.service
 systemctl daemon-reload
