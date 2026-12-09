@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Blinder: a drone wearing an elf hat">
+  <title>Blinder</title>
+  <!-- Light ink for dark backgrounds. Same drawing as mark.svg. -->
+  <g transform="translate(0 62)">
+    <g id="frame" fill="none" stroke="#f1eee6" stroke-width="18" stroke-linejoin="miter" stroke-linecap="square">
+      <line id="rotor-l" x1="40" y1="214" x2="150" y2="214" />
+      <line id="rotor-r" x1="362" y1="214" x2="472" y2="214" />
+      <polyline points="95,214 95,318 188,318" />
+      <polyline points="417,214 417,318 324,318" />
+    </g>
+    <g id="ears" fill="#f1eee6">
+      <polygon points="190,262 128,226 190,306" />
+      <polygon points="322,262 384,226 322,306" />
+    </g>
+    <path id="body" fill="#f1eee6" fill-rule="evenodd" d="M188 254 H324 V344 H188 Z M234 299 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 Z" />
+    <circle id="lens" cx="256" cy="299" r="9" fill="#f1eee6" />
+    <polygon id="hat" points="256,44 320,232 192,232" fill="#d3060b" />
+    <rect id="brim" x="172" y="228" width="168" height="18" fill="#f1eee6" />
+  </g>
+</svg>
