@@ -9,14 +9,135 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>;
 
+export type Json = JsonValue;
+
+export type JsonArray = JsonValue[];
+
+export type JsonObject = {
+  [x: string]: JsonValue | undefined;
+};
+
+export type JsonPrimitive = boolean | number | string | null;
+
+export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
+
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
-export interface Note {
-  body: string;
+export interface Alerts {
+  id: Generated<number>;
+  item_id: string;
+  kind: string;
+  message: string;
+  opened_at: Generated<Timestamp>;
+  org_id: string;
+  request_id: number | null;
+  resolved_at: Timestamp | null;
+}
+
+export interface Events {
+  action: string;
+  actor_kind: string;
+  agent: string | null;
+  args: Generated<Json>;
+  duration_ms: number | null;
+  fallback_from: string | null;
+  id: Generated<number>;
+  lane: string | null;
+  model: string | null;
+  ok: Generated<boolean>;
+  org_id: string | null;
+  request_id: number | null;
+  result: Generated<Json>;
+  saw_text: string | null;
+  task_id: number | null;
+  ts: Generated<Timestamp>;
+}
+
+export interface Items {
+  attrs: Generated<Json>;
+  id: string;
+  name: string;
+  unit_cost_eur: number;
+}
+
+export interface Organisations {
+  external: Generated<boolean>;
+  id: string;
+  kind: string;
+  name: string;
+}
+
+export interface Requests {
+  address_token: string | null;
+  attrs: Generated<Json>;
+  city_token: string | null;
   created_at: Generated<Timestamp>;
-  id: Generated<string>;
+  id: Generated<number>;
+  item_id: string | null;
+  source: string;
+  status: Generated<string>;
+  subject_token: string;
+  text_with_tokens: string;
+  updated_at: Generated<Timestamp>;
+  verdict: string | null;
+  verdict_reason: string | null;
+  zone: string;
+}
+
+export interface Stock {
+  item_id: string;
+  org_id: string;
+  qty: number;
+  reserved: Generated<number>;
+  updated_at: Generated<Timestamp>;
+}
+
+export interface Tasks {
+  created_at: Generated<Timestamp>;
+  error: string | null;
+  fallback_from: string | null;
+  finished_at: Timestamp | null;
+  id: Generated<number>;
+  input: Json;
+  lane: string;
+  model: string;
+  org_id: string;
+  output: Json | null;
+  request_id: number;
+  started_at: Timestamp | null;
+  status: Generated<string>;
+}
+
+export interface Transfers {
+  created_at: Generated<Timestamp>;
+  from_org: string;
+  id: Generated<number>;
+  item_id: string;
+  qty: number;
+  request_id: number | null;
+  status: Generated<string>;
+  to_org: string;
+  updated_at: Generated<Timestamp>;
+}
+
+export interface VaultEntries {
+  created_at: Generated<Timestamp>;
+  n: number;
+  normalized_value: string;
+  real_value: string;
+  seeded: Generated<boolean>;
+  token: string;
+  type: string;
 }
 
 export interface DB {
-  note: Note;
+  alerts: Alerts;
+  events: Events;
+  items: Items;
+  organisations: Organisations;
+  requests: Requests;
+  stock: Stock;
+  tasks: Tasks;
+  transfers: Transfers;
+  vault_entries: VaultEntries;
 }

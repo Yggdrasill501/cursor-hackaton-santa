@@ -16,4 +16,7 @@ export default defineConfig({
     getMigrationPrefix: () =>
       `${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}_`,
   },
+  seeds: {
+    seedFolder: "seeds",
+  },
 });

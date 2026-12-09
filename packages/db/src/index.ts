@@ -1,9 +1,10 @@
 import { Kysely, PostgresDialect, sql } from "kysely";
 import type { RawBuilder } from "kysely";
 import { Pool } from "pg";
-import type { DB } from "./schema";
+import type { DB, Json } from "./schema";
 
-export type { DB } from "./schema";
+export type { DB, Json, JsonValue } from "./schema";
+export * from "./seed-data";
 export { sql };
 export type {
   Kysely,
@@ -12,16 +13,6 @@ export type {
   Insertable,
   Updateable,
 } from "kysely";
-
-// Defined here, not taken from schema.ts: codegen only emits Json once a jsonb column exists.
-export type JsonValue =
-  | JsonValue[]
-  | { [key: string]: JsonValue | undefined }
-  | boolean
-  | number
-  | string
-  | null;
-export type Json = JsonValue;
 
 /** Bind a JS value as jsonb. Avoid `::jsonb` — Kysely treats `:` as a named parameter. */
 export function jsonb(value: unknown): RawBuilder<Json> {
@@ -55,3 +46,5 @@ function createDb() {
 const globalForDb = globalThis as typeof globalThis & { __db?: Kysely<DB> };
 
 export const db = (globalForDb.__db ??= createDb());
+
+export { resetDemo, seedReference } from "./demo";

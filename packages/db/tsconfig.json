@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["src", "migrations", "kysely.config.ts"]
+  "include": ["src", "migrations", "seeds", "scripts", "kysely.config.ts"]
 }

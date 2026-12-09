@@ -3,3 +3,5 @@ pnpm-lock.yaml
 .turbo
 next-env.d.ts
 packages/db/src/schema.ts
+# Static concept pages. Prettier rewrites their inline CSS into huge diffs.
+specs/**/*.html

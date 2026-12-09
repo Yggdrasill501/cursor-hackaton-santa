@@ -8,13 +8,17 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test 'src/**/*.test.ts'",
     "migrate": "kysely migrate:latest",
     "migrate:down": "kysely migrate:down",
     "migrate:make": "kysely migrate:make",
     "migrate:status": "kysely migrate:list",
+    "seed": "kysely seed run",
+    "demo:reset": "tsx scripts/demo-reset.ts",
     "codegen": "kysely-codegen --dialect postgres --env-file ../../.env --out-file src/schema.ts"
   },
   "dependencies": {
+    "@repo/contract": "workspace:*",
     "kysely": "^0.29.9",
     "pg": "^8.23.1"
   },
@@ -23,6 +27,7 @@
     "@types/pg": "^8.23.1",
     "kysely-codegen": "^0.20.0",
     "kysely-ctl": "^0.22.0",
+    "tsx": "^4.23.15",
     "typescript": "catalog:"
   }
 }
