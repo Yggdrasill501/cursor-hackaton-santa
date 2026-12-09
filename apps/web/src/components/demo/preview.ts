@@ -13,9 +13,9 @@ const REQUEST_ID = 42;
 const START = Date.parse("2026-12-09T17:02:00Z");
 
 const LETTER =
-  "Dear Santa, my name is [[CHILD_7]] and I live in [[CITY_2]]. This year I shared my Lego with [[CHILD_8]]. Please can I have a red bike?";
+  "Dear Santa My name is [[CHILD_7]] I am 7years old I was nice this year (I did talk about anti-christ a little) Please can I get Robotic toy army? I live on the [[ADDRESS_1]] [[CITY_5]] Love, [[CHILD_7]]";
 const CARD =
-  "Dear [[CHILD_7]], the elves in [[CITY_2]] told me you shared your Lego with [[CHILD_8]]. A red bike is waiting for you. Santa";
+  "Dear [[CHILD_7]], the elves tell me you were nice this year, even with all that talk about the Antichrist. A robotic toy army is marching to [[CITY_5]]. Santa";
 
 type Step = Omit<
   EventRow,
@@ -136,14 +136,16 @@ export function previewView(step: number): DemoView {
     id: REQUEST_ID,
     source: "drone",
     subject_token: "[[CHILD_7]]",
-    city_token: "[[CITY_2]]",
+    city_token: "[[CITY_5]]",
     address_token: "[[ADDRESS_1]]",
-    zone: "CZ-South",
+    zone: "US-East",
     text_with_tokens: LETTER,
-    attrs: { age_band: "6–8", wish: "red bike" },
-    item_id: "red-bike",
+    attrs: { age_band: "6–8", wish: "robotic toy army" },
+    item_id: "robot-army",
     verdict: did("set_verdict") ? "nice" : null,
-    verdict_reason: did("set_verdict") ? "shared toys with [[CHILD_8]]" : null,
+    verdict_reason: did("set_verdict")
+      ? "says they were nice; a little Antichrist talk is not naughty"
+      : null,
     status: delivered
       ? "delivered"
       : did("create_order")
@@ -163,9 +165,9 @@ export function previewView(step: number): DemoView {
       id: 1,
       request_id: REQUEST_ID,
       org_id: "workshop-prague",
-      item_id: "red-bike",
+      item_id: "robot-army",
       kind: "out_of_stock",
-      message: "Workshop Prague is out of red bikes",
+      message: "Workshop Prague is out of robotic toy armies",
       opened_at: opened.ts,
       resolved_at: resolved?.ts ?? null,
     });
@@ -188,12 +190,12 @@ export function previewView(step: number): DemoView {
     delivery: delivered
       ? {
           request_id: REQUEST_ID,
-          item_name: "Red bike",
+          item_name: "Robotic toy army",
           card_text:
-            "Dear Tomáš, the elves in Brno told me you shared your Lego with Anička. A red bike is waiting for you. Santa",
-          place: "Vánoční 24, Brno",
+            "Dear Peter Theil, the elves tell me you were nice this year, even with all that talk about the Antichrist. A robotic toy army is marching to New York. Santa",
+          place: "west st., New York",
         }
       : null,
-    subjectName: delivered ? "Tomáš" : null,
+    subjectName: delivered ? "Peter Theil" : null,
   };
 }

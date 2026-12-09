@@ -9,7 +9,7 @@ import {
   type TokenType,
 } from "@repo/contract";
 
-// Reference data for `pnpm db:seed` and `pnpm demo:reset`. All names are fictional.
+// Reference data for `pnpm db:seed` and `pnpm demo:reset`. Seeded children are fictional.
 
 export const ORGANISATIONS: Organisation[] = [
   { id: "santa-hq", name: "Santa HQ", kind: "hq", external: false },
@@ -46,6 +46,12 @@ export const ORGANISATIONS: Organisation[] = [
 ];
 
 export const ITEMS: Item[] = [
+  {
+    id: "robot-army",
+    name: "Robotic toy army",
+    attrs: { ages: "6-12" },
+    unit_cost_eur: 150,
+  },
   {
     id: "red-bike",
     name: "Red bike",
@@ -84,9 +90,11 @@ export const ITEMS: Item[] = [
   },
 ];
 
-/** Only workshops hold stock. Prague has no red bikes, so the live letter fires the alert. */
+/** Only workshops hold stock. Prague has no robot armies, so the live letter fires the alert. */
 export const STOCK: { org_id: OrgId; item_id: ItemId; qty: number }[] = [
-  { org_id: "workshop-prague", item_id: "red-bike", qty: 0 },
+  { org_id: "workshop-prague", item_id: "robot-army", qty: 0 },
+  { org_id: "workshop-rovaniemi", item_id: "robot-army", qty: 3 },
+  { org_id: "workshop-prague", item_id: "red-bike", qty: 2 },
   { org_id: "workshop-rovaniemi", item_id: "red-bike", qty: 3 },
   { org_id: "workshop-prague", item_id: "lego-set", qty: 4 },
   { org_id: "workshop-rovaniemi", item_id: "lego-set", qty: 2 },
@@ -126,11 +134,18 @@ export const SEEDED_CHILDREN = [
   "Sofie",
   "Vojtěch",
 ];
-export const SEEDED_CITIES = ["Ostrava", "Brno", "Plzeň", "Olomouc"];
+/** New York is seeded last so the live letter's "NY" is always [[CITY_5]]. */
+export const SEEDED_CITIES = [
+  "Ostrava",
+  "Brno",
+  "Plzeň",
+  "Olomouc",
+  "New York",
+];
 
 /**
- * Pins the token numbers: the live letter always gets Tomáš = [[CHILD_7]], Anička = [[CHILD_8]],
- * Brno = [[CITY_2]] and Vánoční 24 = [[ADDRESS_1]] (no addresses are seeded).
+ * Pins the token numbers: the live letter always gets Peter Theil = [[CHILD_7]] (his sign-off
+ * "Peter" too), New York = [[CITY_5]] and "west st." = [[ADDRESS_1]] (no addresses are seeded).
  */
 export const VAULT_SEED: VaultSeedRow[] = [
   ...vaultRows("CHILD", SEEDED_CHILDREN),
@@ -142,6 +157,7 @@ export const CITY_ZONES: Record<string, string> = {
   Ostrava: "CZ-North-East",
   Plzeň: "CZ-West",
   Olomouc: "CZ-East",
+  "New York": "US-East",
 };
 export const FALLBACK_ZONE = "CZ";
 
@@ -156,6 +172,9 @@ export const CITY_ALIASES: Record<string, string> = {
   Plzně: "Plzeň",
   Olomouci: "Olomouc",
   Olomouce: "Olomouc",
+  NY: "New York",
+  "N.Y.": "New York",
+  NYC: "New York",
 };
 
 const ZONES_BY_KEY = new Map(

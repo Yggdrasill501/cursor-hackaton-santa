@@ -43,6 +43,9 @@ export interface IntakeRequest {
   capture?: { audio_seconds: number; frames: number; raw_deleted: boolean };
 }
 
+/** Sent by perception and the traffic script on POST /intake. */
+export const INTAKE_KEY_HEADER = "x-intake-key";
+
 export interface IntakeResponse {
   request_id: number;
   subject_token: Token;
@@ -68,8 +71,8 @@ export interface RevealResponse {
 export interface DeliveryReveal {
   request_id: number;
   item_name: string;
-  /** Detokenised card: "Dear Tomáš, ..."; null if the card lane failed. */
+  /** Detokenised card: "Dear Peter Theil, ..."; null if the card lane failed. */
   card_text: string | null;
-  /** Real last hop, e.g. "Vánoční 24, Brno"; the town alone, or the zone, when there is less. */
+  /** Real last hop, e.g. "west st., New York"; the town alone, or the zone, when there is less. */
   place: string;
 }

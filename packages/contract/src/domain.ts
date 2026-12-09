@@ -22,7 +22,7 @@ export interface Organisation {
   external: boolean;
 }
 
-/** Seeded: "red-bike", "lego-set", ... */
+/** Seeded: "robot-army", "red-bike", ... */
 export type ItemId = string;
 
 export interface ItemAttrs {
@@ -77,11 +77,11 @@ export interface RequestRow {
   id: number;
   source: RequestSource;
   subject_token: Token;
-  /** [[CITY_2]] */
+  /** [[CITY_5]] */
   city_token: Token | null;
   /** [[ADDRESS_1]]; only the live prop letter has one. */
   address_token: Token | null;
-  /** Generalised from the city, e.g. "CZ-South". Plain text, not a token. */
+  /** Generalised from the city, e.g. "US-East". Plain text, not a token. */
   zone: string;
   text_with_tokens: string;
   attrs: RequestAttrs;
@@ -134,7 +134,7 @@ export interface Alert {
   org_id: OrgId;
   item_id: ItemId;
   kind: AlertKind;
-  /** "Workshop Prague is out of red bikes" */
+  /** "Workshop Prague is out of robotic toy armies" */
   message: string;
   opened_at: string;
   resolved_at: string | null;

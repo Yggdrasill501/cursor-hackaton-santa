@@ -125,7 +125,7 @@ const requestId: JsonSchema = {
 const itemId: JsonSchema = {
   type: "string",
   minLength: 1,
-  description: 'Catalogue item ID, e.g. "red-bike".',
+  description: 'Catalogue item ID, e.g. "robot-army".',
 };
 const orgId = (description: string): JsonSchema => ({
   type: "string",
@@ -191,7 +191,7 @@ export const TOOL_DEFS: { [N in ToolName]: ToolDef<N> } = {
         item_query: {
           type: "string",
           minLength: 1,
-          description: 'Item ID or words to match, e.g. "red bike".',
+          description: 'Item ID or words to match, e.g. "robot army".',
         },
       },
       required: ["org_id", "item_query"],

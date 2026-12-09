@@ -14,11 +14,11 @@ import {
 } from "./seed-data";
 
 describe("seed data", () => {
-  it("has six organisations and red bikes only in Rovaniemi", () => {
+  it("has six organisations and robot armies only in Rovaniemi", () => {
     assert.equal(ORGANISATIONS.length, 6);
-    const bikes = STOCK.filter((s) => s.item_id === "red-bike");
+    const armies = STOCK.filter((s) => s.item_id === "robot-army");
     assert.deepEqual(
-      bikes.map((s) => [s.org_id, s.qty]),
+      armies.map((s) => [s.org_id, s.qty]),
       [
         ["workshop-prague", 0],
         ["workshop-rovaniemi", 3],
@@ -37,12 +37,14 @@ describe("seed data", () => {
     }
   });
 
-  it("pins the vault so the live letter gets CHILD_7 and CITY_2", () => {
-    assert.equal(VAULT_SEED.length, 10);
+  it("pins the vault so the live letter gets CHILD_7 and CITY_5", () => {
+    assert.equal(VAULT_SEED.length, 11);
     assert.equal(VAULT_SEED.filter((r) => r.type === "CHILD").length, 6);
     assert.equal(VAULT_SEED.filter((r) => r.type === "ADDRESS").length, 0);
     const brno = VAULT_SEED.find((r) => r.real_value === "Brno");
     assert.equal(brno?.token, "[[CITY_2]]");
+    const newYork = VAULT_SEED.find((r) => r.real_value === "New York");
+    assert.equal(newYork?.token, "[[CITY_5]]");
   });
 
   it("zones every seeded city and aliases only to seeded cities", () => {
@@ -60,5 +62,7 @@ describe("seed data", () => {
     assert.equal(zoneForCity("brne"), "CZ-South");
     assert.equal(zoneForCity("PLZEN"), "CZ-West");
     assert.equal(zoneForCity("Praha"), FALLBACK_ZONE);
+    assert.equal(zoneForCity("NY"), "US-East");
+    assert.equal(zoneForCity("n.y."), "US-East");
   });
 });
