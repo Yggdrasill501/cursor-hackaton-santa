@@ -1,9 +1,92 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-inter-tight), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, Menlo, monospace;
+}
+
 @theme {
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-night: #02040a;
+  --color-surface: #070b16;
+  --color-surface-2: #0c1221;
+  --color-line: #131a2a;
+  --color-line-strong: #222c42;
+  --color-snow: #eef2f8;
+  --color-muted: #7d899e;
+  --color-hat: #e0262b;
+  --color-candle: #f4d58d;
+  --color-ok: #4fd1a1;
+
+  --animate-blink: blink 1.4s ease-in-out infinite;
+
+  @keyframes blink {
+    50% {
+      opacity: 0.35;
+    }
+  }
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
+}
+
+/* Falling snow (components/snow.tsx). Each flake sets --x, --s, --d, --t, --o. */
+.flake {
+  position: absolute;
+  top: -10px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--o);
+  animation: snowfall var(--d) linear var(--t) infinite;
+}
+
+@keyframes snowfall {
+  25% {
+    transform: translate(18px, 27vh);
+  }
+  50% {
+    transform: translate(-6px, 55vh);
+  }
+  75% {
+    transform: translate(22px, 82vh);
+  }
+  to {
+    transform: translate(8px, 110vh);
+  }
+}
+
+/* Logo motion, from specs/logo/mark-animated.svg */
+.mark-rotor {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mark-rotor 0.18s linear infinite alternate;
+}
+.mark-rotor--r {
+  animation-delay: -0.09s;
+}
+.mark-craft {
+  animation: mark-hover 2.4s ease-in-out infinite;
+}
+
+@keyframes mark-rotor {
+  to {
+    transform: scaleX(0.12);
+  }
+}
+@keyframes mark-hover {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -10,6 +10,8 @@ if (existsSync(rootEnv)) {
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // The dev badge sits on top of the slide cue word.
+  devIndicators: false,
   transpilePackages: ["@repo/contract", "@repo/db"],
   turbopack: {
     rules: {
