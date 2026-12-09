@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#02040a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="Elf-drone" />
+    <meta name="robots" content="noindex" />
+    <link rel="apple-touch-icon" href="/static/favicon-180.png" />
+    <link rel="icon" href="/static/favicon-180.png" />
+    <title>Blinder · Elf-drone</title>
+    <style>
+      :root {
+        --night: #02040a;
+        --surface: #070b16;
+        --surface-2: #0c1221;
+        --line: #222c42;
+        --snow: #eef2f8;
+        --muted: #7d899e;
+        --hat: #e0262b;
+        --candle: #f4d58d;
+        --ok: #4fd1a1;
+        --pad: max(16px, env(safe-area-inset-left));
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--night);
+        color: var(--snow);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+        overscroll-behavior: none;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        padding: env(safe-area-inset-top) var(--pad)
+          max(16px, env(safe-area-inset-bottom));
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .screen {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        gap: 14px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-top: 10px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        font-size: 20px;
+      }
+      .brand img {
+        width: 36px;
+        height: 36px;
+      }
+      .brand small {
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 14px;
+        margin-left: auto;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .center {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        text-align: center;
+      }
+      .hero {
+        width: 160px;
+        height: 160px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 34px;
+        letter-spacing: -0.03em;
+      }
+      p.lede {
+        margin: 0;
+        color: var(--muted);
+        font-size: 17px;
+        line-height: 1.4;
+        max-width: 22em;
+      }
+      label {
+        display: block;
+        color: var(--muted);
+        font-size: 14px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+      input {
+        width: 100%;
+        height: 64px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--snow);
+        font-size: 32px;
+        letter-spacing: 0.4em;
+        text-align: center;
+        font-family: ui-monospace, Menlo, monospace;
+      }
+      input:focus {
+        outline: 2px solid var(--candle);
+        outline-offset: 2px;
+      }
+      .bottom {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      button {
+        width: 100%;
+        min-height: 64px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: var(--surface-2);
+        color: var(--snow);
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        font-family: inherit;
+      }
+      button.primary {
+        background: var(--snow);
+        color: var(--night);
+        border-color: var(--snow);
+      }
+      button:disabled {
+        opacity: 0.35;
+      }
+      button.sending {
+        background: var(--hat);
+        border-color: var(--hat);
+        color: var(--snow);
+        opacity: 1;
+      }
+      .message {
+        min-height: 22px;
+        text-align: center;
+        font-size: 16px;
+        color: var(--candle);
+      }
+      .viewfinder {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #000;
+        border: 1px solid var(--line);
+      }
+      video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .guide {
+        position: absolute;
+        inset: 10% 8%;
+        border: 2px dashed rgba(244, 213, 141, 0.7);
+        border-radius: 6px;
+        pointer-events: none;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      .guide span {
+        margin-top: -12px;
+        padding: 2px 10px;
+        background: var(--night);
+        color: var(--candle);
+        font-size: 13px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        border-radius: 4px;
+      }
+      .flash {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .flash.on {
+        animation: flash 0.35s ease-out;
+      }
+      @keyframes flash {
+        from {
+          opacity: 0.85;
+        }
+        to {
+          opacity: 0;
+        }
+      }
+      .resume {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(2, 4, 10, 0.85);
+        padding: 24px;
+      }
+      .slot {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 64px;
+        padding: 8px 12px;
+        border: 1px dashed var(--line);
+        border-radius: 6px;
+        color: var(--muted);
+        font-size: 16px;
+      }
+      .slot.filled {
+        border-style: solid;
+        color: var(--snow);
+      }
+      .slot img {
+        width: 48px;
+        height: 48px;
+        object-fit: cover;
+        border-radius: 4px;
+      }
+      .slot .tick {
+        margin-left: auto;
+        color: var(--ok);
+        font-size: 22px;
+      }
+      .big-tick {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 3px solid var(--ok);
+        color: var(--ok);
+        font-size: 64px;
+        line-height: 114px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Screen 1: Unlock -->
+    <section class="screen" id="unlock">
+      <div class="center">
+        <img class="hero" src="/static/drone-still.svg" alt="" />
+        <h1>Blinder</h1>
+        <p class="lede">
+          The elf-drone reads letters to Santa. Santa's AI never learns who
+          wrote them.
+        </p>
+      </div>
+      <div class="bottom">
+        <div id="code-field">
+          <label for="code">Drone code</label>
+          <input
+            id="code"
+            type="password"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            autocomplete="off"
+            maxlength="8"
+          />
+        </div>
+        <div class="message" id="unlock-message" role="status"></div>
+        <button class="primary" id="start">Start drone</button>
+      </div>
+    </section>
+
+    <!-- Screen 2: Drone -->
+    <section class="screen" id="drone" hidden>
+      <div class="brand">
+        <img id="drone-logo" src="/static/drone-still.svg" alt="" />
+        Blinder
+        <small>Elf-drone</small>
+      </div>
+      <div class="viewfinder">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="guide"><span>Fit the letter here</span></div>
+        <div class="flash" id="flash"></div>
+        <div class="resume" id="resume" hidden>
+          <button class="primary" id="resume-btn">Resume drone</button>
+        </div>
+      </div>
+      <div class="slot" id="slot">
+        <span id="slot-label">Letter: not scanned yet</span>
+      </div>
+      <div class="bottom">
+        <div class="message" id="drone-message" role="status"></div>
+        <button id="scan">Scan letter</button>
+        <button class="primary" id="send" disabled>Send to Santa</button>
+      </div>
+    </section>
+
+    <!-- Screen 3: Sent -->
+    <section class="screen" id="sent" hidden>
+      <div class="center">
+        <div class="big-tick" aria-hidden="true">✓</div>
+        <h1>Sent.</h1>
+        <p class="lede">Watch the control room.</p>
+        <img class="hero" src="/static/drone.svg" alt="" />
+      </div>
+      <div class="bottom">
+        <button class="primary" id="again">New capture</button>
+      </div>
+    </section>
+
+    <canvas id="canvas" hidden></canvas>
+
+    <script>
+      "use strict";
+      (() => {
+        const CODE_KEY = "blinder.droneCode";
+        const MAX_EDGE = 2048;
+        const $ = (id) => document.getElementById(id);
+
+        const screens = {
+          unlock: $("unlock"),
+          drone: $("drone"),
+          sent: $("sent"),
+        };
+        const video = $("video");
+        const sendBtn = $("send");
+        const scanBtn = $("scan");
+        const startBtn = $("start");
+
+        let stream = null;
+        let wakeLock = null;
+        let letter = null; // in-memory Blob only
+        let thumbUrl = null;
+        let sending = false;
+
+        function show(name) {
+          for (const [key, el] of Object.entries(screens))
+            el.hidden = key !== name;
+        }
+        function storedCode() {
+          try {
+            return localStorage.getItem(CODE_KEY) || "";
+          } catch {
+            return "";
+          }
+        }
+        function storeCode(code) {
+          try {
+            localStorage.setItem(CODE_KEY, code);
+          } catch {}
+        }
+        function forgetCode() {
+          try {
+            localStorage.removeItem(CODE_KEY);
+          } catch {}
+        }
+        function unlockMessage(text) {
+          $("unlock-message").textContent = text || "";
+        }
+        function droneMessage(text) {
+          $("drone-message").textContent = text || "";
+        }
+        function refreshUnlock() {
+          const has = storedCode() !== "";
+          $("code-field").hidden = has;
+          $("code").value = "";
+        }
+
+        const STATUS_TEXT = {
+          409: "Santa is still reading the last letter. Try again in a moment.",
+          423: "Drone locked. Restart perception on the laptop.",
+          503: "Capture is not set up on the laptop.",
+        };
+
+        async function post(path, code, body) {
+          return fetch(path, {
+            method: "POST",
+            headers: { "x-capture-code": code },
+            body,
+            cache: "no-store",
+            credentials: "omit",
+          });
+        }
+
+        async function startCamera() {
+          stopCamera();
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: "environment" },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 },
+            },
+            audio: false,
+          });
+          video.srcObject = stream;
+          await video.play().catch(() => {});
+          $("resume").hidden = true;
+          requestWakeLock();
+        }
+        function stopCamera() {
+          if (stream) for (const t of stream.getTracks()) t.stop();
+          stream = null;
+        }
+        async function requestWakeLock() {
+          try {
+            if ("wakeLock" in navigator)
+              wakeLock = await navigator.wakeLock.request("screen");
+          } catch {
+            wakeLock = null;
+          }
+        }
+        function cameraEnded() {
+          return (
+            !stream ||
+            stream.getVideoTracks().every((t) => t.readyState === "ended")
+          );
+        }
+
+        // Flow 1: unlock
+        startBtn.addEventListener("click", async () => {
+          const code = storedCode() || $("code").value.trim();
+          if (!/^\d{4,8}$/.test(code)) {
+            unlockMessage("Enter the 4–8 digit drone code.");
+            return;
+          }
+          startBtn.disabled = true;
+          unlockMessage("Checking…");
+          let res;
+          try {
+            res = await post("/capture/verify", code);
+          } catch {
+            startBtn.disabled = false;
+            unlockMessage(
+              "Can't reach the laptop. Check the network and try again.",
+            );
+            return;
+          }
+          if (res.status === 401) {
+            forgetCode();
+            refreshUnlock();
+            startBtn.disabled = false;
+            unlockMessage("Wrong code");
+            return;
+          }
+          if (res.status !== 204) {
+            startBtn.disabled = false;
+            unlockMessage(
+              STATUS_TEXT[res.status] || `Unexpected answer (${res.status}).`,
+            );
+            return;
+          }
+          storeCode(code);
+          try {
+            await startCamera();
+          } catch {
+            startBtn.disabled = false;
+            unlockMessage(
+              "The camera is blocked. Allow it in Settings › Safari, then reload.",
+            );
+            return;
+          }
+          startBtn.disabled = false;
+          unlockMessage("");
+          droneMessage("");
+          show("drone");
+        });
+
+        // Flow 2: scan
+        scanBtn.addEventListener("click", () => {
+          if (cameraEnded() || !video.videoWidth) {
+            $("resume").hidden = false;
+            return;
+          }
+          const w = video.videoWidth;
+          const h = video.videoHeight;
+          const scale = Math.min(1, MAX_EDGE / Math.max(w, h));
+          const canvas = $("canvas");
+          canvas.width = Math.round(w * scale);
+          canvas.height = Math.round(h * scale);
+          canvas
+            .getContext("2d")
+            .drawImage(video, 0, 0, canvas.width, canvas.height);
+          const flash = $("flash");
+          flash.classList.remove("on");
+          void flash.offsetWidth;
+          flash.classList.add("on");
+          canvas.toBlob(
+            (blob) => {
+              canvas.width = canvas.height = 1; // drop the pixels
+              if (!blob) {
+                droneMessage("Scan failed. Try again.");
+                return;
+              }
+              setLetter(blob);
+              droneMessage("");
+            },
+            "image/jpeg",
+            0.9,
+          );
+        });
+
+        function setLetter(blob) {
+          clearLetter();
+          letter = blob;
+          thumbUrl = URL.createObjectURL(blob);
+          const slot = $("slot");
+          slot.classList.add("filled");
+          slot.innerHTML = "";
+          const img = document.createElement("img");
+          img.src = thumbUrl;
+          img.alt = "";
+          const label = document.createElement("span");
+          label.textContent = "Letter scanned";
+          const tick = document.createElement("span");
+          tick.className = "tick";
+          tick.textContent = "✓";
+          slot.append(img, label, tick);
+          sendBtn.disabled = false;
+        }
+        function clearLetter() {
+          if (thumbUrl) URL.revokeObjectURL(thumbUrl);
+          thumbUrl = null;
+          letter = null;
+          const slot = $("slot");
+          slot.classList.remove("filled");
+          slot.innerHTML = "<span>Letter: not scanned yet</span>";
+          sendBtn.disabled = true;
+        }
+        function setSending(on) {
+          sending = on;
+          sendBtn.classList.toggle("sending", on);
+          sendBtn.textContent = on ? "Sending to Santa…" : "Send to Santa";
+          sendBtn.disabled = on || !letter;
+          scanBtn.disabled = on;
+          $("drone-logo").src = on
+            ? "/static/drone.svg"
+            : "/static/drone-still.svg";
+        }
+
+        // Flow 2: send
+        sendBtn.addEventListener("click", async () => {
+          if (!letter || sending) return;
+          const code = storedCode();
+          if (!code) {
+            refreshUnlock();
+            show("unlock");
+            return;
+          }
+          setSending(true);
+          droneMessage("");
+          const form = new FormData();
+          form.append("letter", letter, "letter.jpg");
+          let res;
+          try {
+            res = await post("/capture", code, form);
+          } catch {
+            setSending(false);
+            droneMessage("Upload failed. Tap Send to retry.");
+            return;
+          }
+          setSending(false);
+          if (res.status === 202) {
+            clearLetter();
+            show("sent");
+            return;
+          }
+          if (res.status === 401) {
+            forgetCode();
+            refreshUnlock();
+            unlockMessage("Wrong code");
+            show("unlock");
+            return;
+          }
+          if (STATUS_TEXT[res.status]) droneMessage(STATUS_TEXT[res.status]);
+          else if (res.status === 413 || res.status === 422)
+            droneMessage(`Upload rejected (${res.status})`);
+          else droneMessage("Upload failed. Tap Send to retry.");
+        });
+
+        // Flow 3: new capture
+        $("again").addEventListener("click", async () => {
+          clearLetter();
+          droneMessage("");
+          show("drone");
+          if (cameraEnded()) $("resume").hidden = false;
+        });
+
+        // Flow 4: resume after background
+        $("resume-btn").addEventListener("click", async () => {
+          try {
+            await startCamera();
+            droneMessage("");
+          } catch {
+            droneMessage(
+              "The camera is blocked. Allow it in Settings › Safari, then reload.",
+            );
+          }
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState !== "visible") return;
+          if (!screens.unlock.hidden) return;
+          if (cameraEnded() || video.paused) $("resume").hidden = false;
+        });
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          unlockMessage(
+            "This browser can't open the camera here. Use Safari over https.",
+          );
+        }
+        refreshUnlock();
+      })();
+    </script>
+  </body>
+</html>
