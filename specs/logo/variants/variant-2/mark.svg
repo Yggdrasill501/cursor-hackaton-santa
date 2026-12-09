@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title">
+  <title id="title">Blinder: blindfolded elf drone</title>
+  <defs>
+    <!-- One rotor: two motion-blur arcs around a hub, centred on 0,0 -->
+    <g id="rotor">
+      <circle r="60" fill="none"/>
+      <path d="M-45,-28 A53,53 0 0 1 45,-28" fill="none" stroke="#141414" stroke-width="15" stroke-linecap="round"/>
+      <path d="M45,28 A53,53 0 0 1 -45,28" fill="none" stroke="#141414" stroke-width="15" stroke-linecap="round"/>
+      <circle r="15" fill="#141414"/>
+    </g>
+  </defs>
+
+  <!-- X-frame arms, drawn outside the body only -->
+  <g id="arms" stroke="#141414" stroke-width="22" stroke-linecap="round">
+    <line x1="178" y1="217" x2="92" y2="124"/>
+    <line x1="334" y1="217" x2="420" y2="124"/>
+    <line x1="171" y1="371" x2="92" y2="436"/>
+    <line x1="341" y1="371" x2="420" y2="436"/>
+  </g>
+
+  <use id="rotor-fl" href="#rotor" x="92" y="436"/>
+  <use id="rotor-fr" href="#rotor" x="420" y="436"/>
+  <use id="rotor-bl" href="#rotor" x="92" y="124"/>
+  <use id="rotor-br" href="#rotor" x="420" y="124"/>
+
+  <!-- Pointed elf ears -->
+  <g id="ears" fill="#f1eee6" stroke="#141414" stroke-width="16" stroke-linejoin="round">
+    <path d="M152,256 L34,212 L136,318 Z"/>
+    <path d="M360,256 L478,212 L376,318 Z"/>
+  </g>
+
+  <!-- Hexagonal head/body -->
+  <path id="body" d="M191,187 L321,187 L386,300 L321,413 L191,413 L126,300 Z" fill="#f1eee6" stroke="#141414" stroke-width="16" stroke-linejoin="round"/>
+
+  <!-- Cheeky smirk -->
+  <path id="mouth" d="M222,352 Q258,374 296,346" fill="none" stroke="#141414" stroke-width="13" stroke-linecap="round"/>
+
+  <!-- Blindfold: a clean band over the camera/eye line, knot hidden at the back -->
+  <rect id="blindfold" x="108" y="256" width="296" height="60" rx="6" fill="#d3060b" stroke="#141414" stroke-width="14" stroke-linejoin="round" transform="rotate(-5 256 286)"/>
+
+  <!-- Elf hat with an angular, bent tip -->
+  <g id="hat" stroke="#141414" stroke-width="16" stroke-linejoin="round">
+    <path d="M176,186 L236,86 L344,52 L292,112 L336,186 Z" fill="#1e7a3c"/>
+    <rect x="160" y="172" width="192" height="32" rx="6" fill="#1e7a3c"/>
+  </g>
+</svg>

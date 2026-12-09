@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Blinder: blindfolded elf-drone</title>
+  <g stroke="#141414" stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
+    <!-- arms (X frame) -->
+    <g id="arms" fill="none" stroke-width="22">
+      <path d="M256 300 L104 158 M256 300 L408 158 M256 300 L104 470 M256 300 L408 470"/>
+    </g>
+    <!-- rotors: flat discs on short masts -->
+    <g id="rotor-bl"><ellipse cx="104" cy="452" rx="62" ry="17" fill="#f1eee6"/></g>
+    <g id="rotor-br"><ellipse cx="408" cy="452" rx="62" ry="17" fill="#f1eee6"/></g>
+    <g id="rotor-fl"><ellipse cx="104" cy="140" rx="62" ry="17" fill="#f1eee6"/></g>
+    <g id="rotor-fr"><ellipse cx="408" cy="140" rx="62" ry="17" fill="#f1eee6"/></g>
+    <!-- pointed elf ears, behind the head -->
+    <g id="ears" fill="#f1eee6">
+      <path d="M160 262 L52 228 Q84 300 156 326 Z"/>
+      <path d="M352 262 L460 228 Q428 300 356 326 Z"/>
+    </g>
+    <!-- round head / drone body -->
+    <circle id="head" cx="256" cy="300" r="122" fill="#f1eee6"/>
+    <!-- cheeky smirk -->
+    <path id="smile" d="M222 374 Q254 398 290 368" fill="none" stroke-width="14"/>
+    <!-- blindfold: band over the eye/lens, knot + two fluttering tails on the right -->
+    <g id="blindfold" fill="#d3060b">
+      <path id="tail-top" d="M386 306 Q420 284 444 296 Q462 304 478 290 L470 336 Q446 344 424 330 Z"/>
+      <path id="tail-low" d="M382 318 Q404 344 410 372 Q416 392 440 400 L398 412 Q376 388 368 336 Z"/>
+      <path id="band" d="M130 268 Q256 296 382 268 L382 330 Q256 358 130 330 Z"/>
+      <circle id="knot" cx="384" cy="304" r="22"/>
+    </g>
+    <!-- pointy elf hat with bobble -->
+    <g id="hat">
+      <path d="M146 228 Q256 262 366 228 C352 168 330 92 300 40 C262 84 176 150 146 228 Z" fill="#1e7a3c"/>
+      <circle cx="304" cy="38" r="22" fill="#f1eee6"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Blinder: the cheeky blindfolded elf-drone</title>
+  <!-- Paper keyline behind everything: invisible on paper, a sticker edge on dark backgrounds -->
+  <g id="keyline" fill="#f1eee6" stroke="#f1eee6" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M150 218 L84 176 M362 218 L428 176 M170 400 L84 436 M342 400 L428 436" stroke-width="40"/>
+    <circle cx="84" cy="176" r="48"/>
+    <circle cx="428" cy="176" r="48"/>
+    <circle cx="84" cy="436" r="48"/>
+    <circle cx="428" cy="436" r="48"/>
+    <path d="M124 236 L40 196 L114 290 Z"/>
+    <path d="M388 236 L472 196 L398 290 Z"/>
+    <path d="M152 216 L360 216 L402 262 L394 360 L342 408 L170 408 L118 360 L110 262 Z"/>
+    <path d="M140 226 C160 150 214 84 298 70 C350 62 388 84 398 120 C366 104 334 108 322 128 C340 164 360 196 372 226 Z"/>
+    <circle cx="398" cy="124" r="24"/>
+    <path d="M96 252 L416 238 L418 300 L98 314 Z"/>
+    <path d="M90 284 L46 318 L62 336 L96 300 Z M92 290 L52 352 L76 360 L102 300 Z"/>
+    <circle cx="96" cy="284" r="24"/>
+  </g>
+
+  <!-- Arms -->
+  <g id="arms" stroke="#141414" stroke-width="20" stroke-linecap="round">
+    <path d="M150 218 L84 176 M362 218 L428 176 M170 400 L84 436 M342 400 L428 436"/>
+  </g>
+
+  <!-- Rotors: flat discs, blade group spins in the animated variant -->
+  <g id="rotor-bl">
+    <circle cx="84" cy="176" r="46" fill="#f1eee6" stroke="#141414" stroke-width="10"/>
+    <g class="blade"><rect x="46" y="169" width="76" height="14" rx="7" fill="#141414"/></g>
+    <circle cx="84" cy="176" r="10" fill="#141414"/>
+  </g>
+  <g id="rotor-br">
+    <circle cx="428" cy="176" r="46" fill="#f1eee6" stroke="#141414" stroke-width="10"/>
+    <g class="blade"><rect x="390" y="169" width="76" height="14" rx="7" fill="#141414"/></g>
+    <circle cx="428" cy="176" r="10" fill="#141414"/>
+  </g>
+  <g id="rotor-fl">
+    <circle cx="84" cy="436" r="46" fill="#f1eee6" stroke="#141414" stroke-width="10"/>
+    <g class="blade"><rect x="46" y="429" width="76" height="14" rx="7" fill="#141414"/></g>
+    <circle cx="84" cy="436" r="10" fill="#141414"/>
+  </g>
+  <g id="rotor-fr">
+    <circle cx="428" cy="436" r="46" fill="#f1eee6" stroke="#141414" stroke-width="10"/>
+    <g class="blade"><rect x="390" y="429" width="76" height="14" rx="7" fill="#141414"/></g>
+    <circle cx="428" cy="436" r="10" fill="#141414"/>
+  </g>
+
+  <!-- Pointed elf ears -->
+  <g id="ears" fill="#141414" stroke="#141414" stroke-width="8" stroke-linejoin="round">
+    <path d="M124 236 L40 196 L114 290 Z"/>
+    <path d="M388 236 L472 196 L398 290 Z"/>
+  </g>
+
+  <!-- Angular head/body -->
+  <path id="body" d="M152 216 L360 216 L402 262 L394 360 L342 408 L170 408 L118 360 L110 262 Z" fill="#141414" stroke="#141414" stroke-width="8" stroke-linejoin="round"/>
+
+  <!-- Cheeky lopsided grin, below the blindfold -->
+  <path id="grin" d="M196 344 Q252 384 316 336 M308 326 L324 340" fill="none" stroke="#f1eee6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Hat: tip flops to the right, small pom-pom -->
+  <g id="hat">
+    <path d="M140 226 C160 150 214 84 298 70 C350 62 388 84 398 120 C366 104 334 108 322 128 C340 164 360 196 372 226 Z" fill="#1e7a3c" stroke="#141414" stroke-width="10" stroke-linejoin="round"/>
+    <circle id="pompom" cx="398" cy="124" r="22" fill="#f1eee6" stroke="#141414" stroke-width="10"/>
+  </g>
+
+  <!-- Blindfold: band across the eye area, knot and two tails on the left -->
+  <g id="blindfold" fill="#d3060b" stroke="#141414" stroke-width="8" stroke-linejoin="round">
+    <path id="blindfold-tails" d="M90 284 L46 318 L62 336 L96 300 Z M92 290 L52 352 L76 360 L102 300 Z"/>
+    <path id="blindfold-band" d="M96 252 L416 238 L418 300 L98 314 Z"/>
+    <circle id="blindfold-knot" cx="96" cy="284" r="22"/>
+  </g>
+</svg>

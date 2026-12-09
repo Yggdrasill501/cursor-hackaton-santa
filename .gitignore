@@ -1,0 +1,20 @@
+node_modules
+.turbo
+.next
+out
+dist
+coverage
+*.tsbuildinfo
+.DS_Store
+
+.env
+.env.*
+!.env.example
+
+npm-debug.log*
+.pnpm-debug.log*
+
+# Python (services/*)
+.venv
+__pycache__
+*.pyc
