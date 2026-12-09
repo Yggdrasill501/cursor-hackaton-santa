@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Blinder: a drone wearing an elf hat, rotors spinning">
+  <title>Blinder</title>
+  <style>
+    /* Blades seen edge-on: a spinning blade sweeps its width back and forth. */
+    .rotor {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spin 0.18s linear infinite alternate;
+    }
+    .rotor--r {
+      animation-delay: -0.09s;
+    }
+    .craft {
+      animation: hover 2.4s ease-in-out infinite;
+    }
+    @keyframes spin {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0.12); }
+    }
+    @keyframes hover {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rotor, .craft { animation: none; }
+    }
+  </style>
+  <g transform="translate(0 62)">
+    <g class="craft">
+      <g fill="#141414">
+        <rect class="rotor rotor--l" x="31" y="205" width="128" height="18" />
+        <rect class="rotor rotor--r" x="353" y="205" width="128" height="18" />
+      </g>
+      <g fill="none" stroke="#141414" stroke-width="18" stroke-linejoin="miter" stroke-linecap="square">
+        <polyline points="95,214 95,318 188,318" />
+        <polyline points="417,214 417,318 324,318" />
+      </g>
+      <g fill="#141414">
+        <polygon points="190,262 128,226 190,306" />
+        <polygon points="322,262 384,226 322,306" />
+      </g>
+      <path fill="#141414" fill-rule="evenodd" d="M188 254 H324 V344 H188 Z M234 299 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 Z" />
+      <circle cx="256" cy="299" r="9" fill="#141414" />
+      <polygon points="256,44 320,232 192,232" fill="#d3060b" />
+      <rect x="172" y="228" width="168" height="18" fill="#141414" />
+    </g>
+  </g>
+</svg>

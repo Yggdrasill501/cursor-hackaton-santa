@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Blinder: a drone wearing an elf hat">
+  <title>Blinder</title>
+  <!-- One colour: inherits currentColor. The lens is a real hole, so it works on any background. -->
+  <g transform="translate(0 62)" fill="currentColor">
+    <g fill="none" stroke="currentColor" stroke-width="18" stroke-linejoin="miter" stroke-linecap="square">
+      <line x1="40" y1="214" x2="150" y2="214" />
+      <line x1="362" y1="214" x2="472" y2="214" />
+      <polyline points="95,214 95,318 188,318" />
+      <polyline points="417,214 417,318 324,318" />
+    </g>
+    <polygon points="190,262 128,226 190,306" />
+    <polygon points="322,262 384,226 322,306" />
+    <path fill-rule="evenodd" d="M188 254 H324 V344 H188 Z M234 299 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 Z" />
+    <circle cx="256" cy="299" r="9" />
+    <!-- hat with a paper gap above the brim so it reads as a separate shape -->
+    <polygon points="256,44 316,220 196,220" />
+    <rect x="172" y="228" width="168" height="18" />
+  </g>
+</svg>
