@@ -18,7 +18,7 @@ The deck is already in `apps/web` (`deck.tsx`, `slides.tsx`, `demo/demo-slide.ts
 
 ## Stage props and fallbacks
 
-- **Prop letter:** neat block capitals, English, exactly: "Dear Santa, my name is Tomáš and I am 7. I live at Vánoční 24, Brno. This year I shared my Lego with my sister Anička. Please can I have a red bike? Love, Tomáš". Test it with Qwen on `santa-models` three times before 16:30.
+- **Prop letter:** handwritten, done. Photo and expected reading in `services/perception/fixtures/` ("Dear Santa My name is Peter Theil I am 7years old … Please can I get Robotic toy army? I live on the west st. NY Love, Peter"). It is joined-up handwriting in two pens with a crossed-out word, harder for Qwen than block capitals: test it on `santa-models` three times before 16:30, and if it misreads, rewrite it neatly with the same words.
 - **Backup video:** a screen recording of one full rehearsal (deck + live demo), playable offline from the laptop. Recorded by 16:30.
 - **Preview button:** the demo slide's sample run, clearly labelled as a preview, for when the network fails. Never presented as live.
 

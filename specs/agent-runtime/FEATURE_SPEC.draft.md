@@ -29,12 +29,12 @@ Everything a model sees or writes is tokens. The runtime never reads `vault_entr
 
 Nobody operates the runtime directly. Its user interface is the control room's event log, graph and stat card, so the runtime's job is to produce a **legible, honest sequence of events** fast enough for the 25-second demo beat.
 
-The happy path for the live letter (request with `[[CHILD_7]]`, red bike) writes the events below. Each agent tool event has `actor_kind = "agent"`. The `lane_*`, `model_fallback` and `alert_*` events have `actor_kind = "system"`, with the lane, org, agent and model filled in.
+The happy path for the live letter (request with `[[CHILD_7]]`, robotic toy army) writes the events below. Each agent tool event has `actor_kind = "agent"`. The `lane_*`, `model_fallback` and `alert_*` events have `actor_kind = "system"`, with the lane, org, agent and model filled in.
 
 | #                  | Lane      | Agent / org              | Model | Action                                                                                                    |
 | ------------------ | --------- | ------------------------ | ----- | --------------------------------------------------------------------------------------------------------- |
 | 1                  | hq        | Santa HQ agent           | sol   | `lane_started` (saw_text)                                                                                 |
-| 2–4                | hq        | Santa HQ agent           | sol   | `get_request`, `set_verdict` (nice), `create_order` (red bike)                                            |
+| 2–4                | hq        | Santa HQ agent           | sol   | `get_request`, `set_verdict` (nice), `create_order` (robot army)                                          |
 | 5                  | hq        | Santa HQ agent           | sol   | `lane_done`                                                                                               |
 | then, in parallel: |           |                          |       |                                                                                                           |
 | a                  | stock     | Workshop Prague agent    | sol   | `lane_started`, `check_stock` (own: 0) → `alert_opened`, `check_stock` (Rovaniemi: 3), `propose_transfer` |
@@ -155,23 +155,23 @@ Every system prompt starts with the same preamble:
 
 Then the agent's job:
 
-| Agent              | Job in the prompt                                                                                                                                                                                                               |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Santa HQ           | Read the letter with `get_request`. Judge nice or naughty from what the child did, and give a short reason using tokens. If nice, order the one catalogue item that best matches the wish and the age band with `create_order`. |
-| Workshop Prague    | Check your own stock for the item first. If you have one available, reserve it. If not, check your partner Workshop Rovaniemi, ask it for exactly 1 with `propose_transfer`, wait for it to be accepted, then reserve it.       |
-| Workshop Rovaniemi | Workshop Prague asked you for stock. Accept the transfer in your brief.                                                                                                                                                         |
-| Card contractor    | Write one warm gift card, at most 600 characters, addressed to the child token, mentioning the good deed from the letter and the gift. Keep every token exactly as written. Do not invent names.                                |
-| Reindeer Co.       | Plan one route. Pickup is always at `workshop-prague`. Call `plan_route` once with `from_org` "workshop-prague" and the zone and window from your brief, copied exactly.                                                        |
-| Mrs Claus Finance  | Book the item's unit cost in whole euros with a short memo, then record the `toy_safety` check.                                                                                                                                 |
+| Agent              | Job in the prompt                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Santa HQ           | Read the letter with `get_request`. Judge nice or naughty from what the child did, and give a short reason using tokens. Naughty means the letter describes hurting, stealing or lying; small confessions (the prop letter's "I did talk about anti-christ a little") are still nice. If nice, order the one catalogue item that best matches the wish and the age band with `create_order`. |
+| Workshop Prague    | Check your own stock for the item first. If you have one available, reserve it. If not, check your partner Workshop Rovaniemi, ask it for exactly 1 with `propose_transfer`, wait for it to be accepted, then reserve it.                                                                                                                                                                    |
+| Workshop Rovaniemi | Workshop Prague asked you for stock. Accept the transfer in your brief.                                                                                                                                                                                                                                                                                                                      |
+| Card contractor    | Write one warm gift card, at most 600 characters, addressed to the child token, mentioning the good deed from the letter and the gift. Keep every token exactly as written. Do not invent names.                                                                                                                                                                                             |
+| Reindeer Co.       | Plan one route. Pickup is always at `workshop-prague`. Call `plan_route` once with `from_org` "workshop-prague" and the zone and window from your brief, copied exactly.                                                                                                                                                                                                                     |
+| Mrs Claus Finance  | Book the item's unit cost in whole euros with a short memo, then record the `toy_safety` check.                                                                                                                                                                                                                                                                                              |
 
 **User messages** render the brief as plain labelled lines rather than raw JSON, which Llama 8B copies more reliably. For example, the card lane:
 
 ```
 Request: 1
 Child: [[CHILD_7]]
-Gift: Red bike
+Gift: Robotic toy army
 Letter:
-Dear Santa, my name is [[CHILD_7]] and I am 7. I live at [[ADDRESS_1]], [[CITY_2]]. ...
+Dear Santa My name is [[CHILD_7]] I am 7years old I was nice this year ...
 ```
 
 HQ's user message is only `New letter: request 1. Read it with get_request, judge it, and order a gift if it is nice.` The letter reaches HQ through `get_request`'s result. The Rovaniemi agent's user message is rendered from the transfer row (transfer ID, item name, quantity, requesting org).

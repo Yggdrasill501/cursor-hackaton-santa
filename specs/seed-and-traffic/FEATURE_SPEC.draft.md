@@ -12,8 +12,8 @@ Stage order: `pnpm demo:reset` → `pnpm traffic` (about two minutes before goin
 
 ## Rules (from the contracts spec)
 
-- Letters mention only seeded children (`Eliška`, `Matěj`, `Aino`, `Jakub`, `Sofie`, `Vojtěch`) and seeded cities (`Ostrava`, `Brno`, `Plzeň`, `Olomouc`), so the live letter still gets `[[CHILD_7]]`, `[[CHILD_8]]` and `[[ADDRESS_1]]`.
-- **Never ask for a red bike.** Only well-stocked items (plush reindeer, picture book, paint set), so Prague's alert and Rovaniemi's three bikes are untouched for the live letter.
+- Letters mention only seeded children (`Eliška`, `Matěj`, `Aino`, `Jakub`, `Sofie`, `Vojtěch`) and the Czech seeded cities (`Ostrava`, `Brno`, `Plzeň`, `Olomouc`; never `New York`), so the live letter still gets `[[CHILD_7]]`, `[[CITY_5]]` and `[[ADDRESS_1]]`.
+- **Never ask for a robot army.** Only well-stocked items (plush reindeer, picture book, paint set), so Prague's alert and Rovaniemi's three robot armies are untouched for the live letter.
 - No addresses, emails or phone numbers.
 - At least one letter is naughty, so the log shows HQ stopping at `judged`.
 
@@ -30,8 +30,8 @@ Example letter: `"Dear Santa, I am Aino from Plzeň and I am 5. I fed the birds 
 
 ## Acceptance Criteria
 
-- [ ] After `pnpm demo:reset` and `pnpm traffic`: 10 requests, about 9 `delivered` and 1 `judged` (naughty), no alerts, Prague still has 0 red bikes and Rovaniemi 3.
-- [ ] The live letter afterwards still gets `[[CHILD_7]]`, `[[CHILD_8]]`, `[[ADDRESS_1]]`, `[[CITY_2]]`.
+- [ ] After `pnpm demo:reset` and `pnpm traffic`: 10 requests, about 9 `delivered` and 1 `judged` (naughty), no alerts, Prague still has 0 robot armies and Rovaniemi 3.
+- [ ] The live letter afterwards still gets `[[CHILD_7]]`, `[[ADDRESS_1]]`, `[[CITY_5]]`.
 - [ ] `/stats` for every traffic request reports `names_seen 0`.
 - [ ] Total model cost for one traffic run is under $1.
 

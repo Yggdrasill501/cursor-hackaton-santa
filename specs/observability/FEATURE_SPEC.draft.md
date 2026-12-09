@@ -6,7 +6,7 @@
 
 Every agent action, system step and executor delivery is already one `events` row, written through `writeEvent` (agent-runtime spec) or the executor. This spec taps that one function and sends a copy of each row to Better Stack logs. Since events hold tokens only (the tool layer and the executor check with `assertNoRealValues` before writing), the logs are blind too.
 
-On stage it is a two-second cut to the Better Stack Live tail: `Child_7`, `[[CITY_2]]`, `model: grok`, and no name anywhere. Line: "Even our logs are blind."
+On stage it is a two-second cut to the Better Stack Live tail: `Child_7`, `[[CITY_5]]`, `model: grok`, and no name anywhere. Line: "Even our logs are blind."
 
 Both servers already have Better Stack server observability switched on (`observability: true`), so CPU and memory of `santa-cloud` and `santa-models` are there for free.
 
@@ -23,7 +23,7 @@ What is shipped: exactly the `EventRow` as stored (tokens only). Never request b
 ## Acceptance Criteria
 
 - [ ] After the live letter, Better Stack Live tail shows every event of the request, in order, with tokens and model names.
-- [ ] Searching the source for each vault `real_value` (Tomáš, Anička, Brno, Vánoční) returns nothing.
+- [ ] Searching the source for each vault `real_value` (Peter, Theil, New York, west st.) returns nothing.
 - [ ] With Better Stack unreachable, the demo runs unchanged.
 - [ ] The uptime monitor is green while Funnel is on.
 

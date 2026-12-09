@@ -4,7 +4,7 @@
 
 ## Overview
 
-The vault is the one place where `Tomáš` and `[[CHILD_7]]` are joined. It lives in `apps/api` (Santa's cloud on Better Stack, Prague; local Postgres in dev) and owns the `vault_entries` table. Everything outside it (shared tables, cloud models, logs, the control room's polling) sees tokens only.
+The vault is the one place where `Peter Theil` and `[[CHILD_7]]` are joined. It lives in `apps/api` (Santa's cloud on Better Stack, Prague; local Postgres in dev) and owns the `vault_entries` table. Everything outside it (shared tables, cloud models, logs, the control room's polling) sees tokens only.
 
 This spec covers three things:
 
@@ -30,8 +30,8 @@ The shapes (`IntakeRequest`, `IntakeResponse`, `RevealRequest`, `RevealResponse`
 
 The vault has no screen of its own. On stage it is felt in three moments:
 
-1. **Blind (beat 1).** Within a second of perception's `/intake` call (about 30–60 s after the drone upload, while Qwen reads the letter), the event log shows `capture_received`, `raw_deleted` and `anonymised`, and the request appears as `Child_7 · City_2 · CZ-South`. The control room's raw → tokens animation plays the revealed text turning into tokens.
-2. **Real-value column and tree tag (beats 4–6).** Santa's logged-in view shows `Child_7 → Tomáš`, fetched through `/reveal`. Nothing else on screen has the name.
+1. **Blind (beat 1).** Within a second of perception's `/intake` call (about 30–60 s after the drone upload, while Qwen reads the letter), the event log shows `capture_received`, `raw_deleted` and `anonymised`, and the request appears as `Child_7 · City_5 · US-East`. The control room's raw → tokens animation plays the revealed text turning into tokens.
+2. **Real-value column and tree tag (beats 4–6).** Santa's logged-in view shows `Child_7 → Peter Theil`, fetched through `/reveal`. Nothing else on screen has the name.
 3. **0 names seen.** The stat card is a real scan of the request's shared rows against every vault value, not a hardcoded zero.
 
 ## Terminology
@@ -73,30 +73,31 @@ Network: `apps/api` is reachable only on localhost (dev) or the tailnet (stage).
    ```json
    {
      "source": "drone",
-     "text": "Dear Santa, my name is Tomáš and I am 7. I live at Vánoční 24, Brno. This year I shared my Lego with my sister Anička. Please can I have a red bike? Love, Tomáš",
+     "text": "Dear Santa My name is Peter Theil I am 7years old I was nice this year (I did talk about anti-christ a little) Please can I get Robotic toy army? I live on the west st. NY Love, Peter",
      "entities": [
-       { "text": "Tomáš", "type": "CHILD", "start": 23, "end": 28 },
-       { "text": "Vánoční 24", "type": "ADDRESS", "start": 51, "end": 61 },
-       { "text": "Brno", "type": "CITY", "start": 63, "end": 67 },
-       { "text": "Anička", "type": "CHILD", "start": 111, "end": 117 }
+       { "text": "Peter Theil", "type": "CHILD", "start": 22, "end": 33 },
+       { "text": "west st.", "type": "ADDRESS", "start": 160, "end": 168 },
+       { "text": "NY", "type": "CITY", "start": 169, "end": 171 },
+       { "text": "Peter", "type": "CHILD", "start": 178, "end": 183 }
      ],
-     "attrs": { "age_band": "6-8", "wish": "red bike" },
+     "attrs": { "age_band": "6-8", "wish": "Robotic toy army" },
      "capture": { "audio_seconds": 0, "frames": 1, "raw_deleted": true }
    }
    ```
 2. `apps/api` checks the key and validates the body shape.
 3. In one transaction, holding the vault lock, `anonymize(text, entities)`:
    - drops entities on `NEVER_TOKENISE`;
-   - tokenises each remaining entity (Flow 3): Tomáš → `[[CHILD_7]]`, Vánoční 24 → `[[ADDRESS_1]]`, Brno → `[[CITY_2]]` (seeded), Anička → `[[CHILD_8]]`;
-   - replaces every whole-word occurrence of each entity's value, ignoring case and diacritics, so the second "Tomáš" in "Love, Tomáš" is replaced too.
-4. In the same transaction it inserts the `requests` row: `subject_token = [[CHILD_7]]` (first `CHILD`), `city_token = [[CITY_2]]`, `address_token = [[ADDRESS_1]]`, `zone = zoneForCity("Brno") = "CZ-South"`, `text_with_tokens`, `attrs` as sent, `status = "received"`.
-5. In the same transaction it writes the system events (`actor_kind = "system"`, `model = null`, `org_id = "santa-hq"`): `capture_received` (only if `capture` is present), `raw_deleted` (only if `capture.raw_deleted`), then `anonymised` with `args: { counts: { CHILD: 2, CITY: 1, ADDRESS: 1 } }` and `result: { tokens: ["[[CHILD_7]]", "[[ADDRESS_1]]", "[[CITY_2]]", "[[CHILD_8]]"] }`.
+   - tokenises each remaining entity (Flow 3): Peter Theil → `[[CHILD_7]]`, west st. → `[[ADDRESS_1]]`, NY → New York → `[[CITY_5]]` (seeded);
+   - gives name parts the full name's token without a vault row: "Peter" is one word of "Peter Theil", so it is `[[CHILD_7]]` too, not `[[CHILD_8]]`;
+   - replaces every whole-word occurrence of each entity's value, ignoring case and diacritics, so a repeated name is replaced even if perception reported it once.
+4. In the same transaction it inserts the `requests` row: `subject_token = [[CHILD_7]]` (first `CHILD`), `city_token = [[CITY_5]]`, `address_token = [[ADDRESS_1]]`, `zone = zoneForCity("NY") = "US-East"`, `text_with_tokens`, `attrs` as sent, `status = "received"`.
+5. In the same transaction it writes the system events (`actor_kind = "system"`, `model = null`, `org_id = "santa-hq"`): `capture_received` (only if `capture` is present), `raw_deleted` (only if `capture.raw_deleted`), then `anonymised` with `args: { counts: { CHILD: 1, CITY: 1, ADDRESS: 1 } }` (distinct tokens) and `result: { tokens: ["[[CHILD_7]]", "[[ADDRESS_1]]", "[[CITY_5]]"] }`.
 6. After commit, it calls `startRequest(request_id)` without awaiting it, and responds `201`:
    ```json
    {
      "request_id": 11,
      "subject_token": "[[CHILD_7]]",
-     "text_with_tokens": "Dear Santa, my name is [[CHILD_7]] and I am 7. I live at [[ADDRESS_1]], [[CITY_2]]. This year I shared my Lego with my sister [[CHILD_8]]. Please can I have a red bike? Love, [[CHILD_7]]"
+     "text_with_tokens": "Dear Santa My name is [[CHILD_7]] I am 7years old I was nice this year (I did talk about anti-christ a little) Please can I get Robotic toy army? I live on the [[ADDRESS_1]] [[CITY_5]] Love, [[CHILD_7]]"
    }
    ```
 
@@ -122,7 +123,7 @@ The demo path always has a child, a city and an address; there is no special han
 1. The browser posts tokens to `apps/web`'s `/api/viewer/reveal`, which forwards them to `apps/api` `POST /reveal` with `x-viewer-key` (already built).
 2. `apps/api` checks the key and validates the body: `tokens` is a non-empty array of at most 100 valid tokens.
 3. One `SELECT token, real_value FROM vault_entries WHERE token = ANY(...)`.
-4. Responds `200 { values: { "[[CHILD_7]]": "Tomáš", "[[CITY_9]]": null } }`. Unknown tokens are `null`.
+4. Responds `200 { values: { "[[CHILD_7]]": "Peter Theil", "[[CITY_9]]": null } }`. Unknown tokens are `null`.
 
 **Error handling:** `VIEWER_SECRET` not set → `503`. Missing or wrong key → `401` for the whole call. Invalid body → `400`. No event is written and nothing is logged about the values.
 
@@ -236,7 +237,7 @@ export function reveal(
 /** Which of these tokens exist in the vault (for write_card). */
 export function knownTokens(db: Executor, tokens: Token[]): Promise<Set<Token>>;
 
-/** Throws RealValueError if containsValue(text, real_value) for any vault row. */
+/** Throws RealValueError if containsValue(text, real_value) for any vault row, or for any 3+ letter word of a multi-word CHILD real_value. */
 export function assertNoRealValues(db: Executor, text: string): Promise<void>;
 export class RealValueError extends Error {
   readonly token: Token; // message: "text contains a real value ([[CHILD_7]])"
@@ -252,7 +253,7 @@ export function countNamesSeen(
 ### Replacement algorithm (`anonymize`)
 
 1. `text = text.normalize("NFC")`.
-2. Drop `NEVER_TOKENISE` entities. Tokenise the rest in text order (by `start`), which fixes token numbering (Tomáš before Anička → `CHILD_7`, `CHILD_8`).
+2. Drop `NEVER_TOKENISE` entities. Tokenise the rest in text order (by `start`), which fixes token numbering (two different children → `CHILD_7`, `CHILD_8`). A `CHILD` entity whose normalised value is one word of another `CHILD` entity's value in the same request skips Flow 3 and takes that entity's token (contracts spec, name parts).
 3. Build the list of `(value, token)` pairs from each entity's `text` (and, for cities, also the alias-resolved base value), deduplicated by `normalizeValue`, sorted longest first.
 4. Build a normalised copy of the text with an index map back to the original (each original character maps to its normalised form, so stripped diacritics keep positions aligned).
 5. For each pair, find every whole-word match (`(?<![\p{L}\p{N}])…(?![\p{L}\p{N}])`) in the normalised copy that does not overlap an earlier replacement, and record the original span.
@@ -281,20 +282,21 @@ apps/api/src/
 
 ## Key Design Decisions
 
-| Decision                                        | Rationale                                                                                                                                |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Perception's models decide what is a name       | One owner for "what is personal". The vault doesn't second-guess it with its own search for names.                                       |
-| Replace every occurrence of a flagged value     | The model says Tomáš is a name once; the closing "Love, Tomáš" must not leak. Matching ignores case and diacritics, so "Tomas" goes too. |
-| Match on entity text, ignore offsets            | Python counts code points and JavaScript counts UTF-16 units; values also catch repeats.                                                 |
-| No real-value check or rejection at intake      | The live letter must never fail on stage. The check guards what agents write, where leaks would come from.                               |
-| Subject = first `CHILD`                         | The writer introduces themselves first. Happy path only.                                                                                 |
-| One vault-wide advisory lock per intake         | Ten parallel traffic letters can't race on `n`. Intake takes milliseconds, so serialising costs nothing.                                 |
-| No cache in `assertNoRealValues`                | A few dozen rows. A cache would go stale after `demo:reset`, which runs in another process.                                              |
-| Real-value errors name the token, not the value | An agent can fix "text contains a real value ([[CHILD_7]])" without ever seeing "Tomáš".                                                 |
-| One viewer, all types                           | Santa is the only human. Roles beyond one key are out of scope.                                                                          |
-| `x-intake-key` on top of the network            | Cheap, and still holds if `apps/api` is ever exposed beyond the tailnet.                                                                 |
-| `/reveal` writes no event                       | Events are the log of what AI and the executor did, shipped to Better Stack. A reveal is Santa looking, not an action.                   |
-| `detokenize` has no HTTP endpoint               | The executor runs in the same process; one fewer way for real text to leave.                                                             |
+| Decision                                        | Rationale                                                                                                                                     |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Perception's models decide what is a name       | One owner for "what is personal". The vault doesn't second-guess it with its own search for names.                                            |
+| Replace every occurrence of a flagged value     | The model says Tomáš is a name once; the closing "Love, Tomáš" must not leak. Matching ignores case and diacritics, so "Tomas" goes too.      |
+| Name parts share the full name's token          | The prop letter signs off "Love, Peter" after "Peter Theil". A second token would make the card address a stranger and break `subject_token`. |
+| Match on entity text, ignore offsets            | Python counts code points and JavaScript counts UTF-16 units; values also catch repeats.                                                      |
+| No real-value check or rejection at intake      | The live letter must never fail on stage. The check guards what agents write, where leaks would come from.                                    |
+| Subject = first `CHILD`                         | The writer introduces themselves first. Happy path only.                                                                                      |
+| One vault-wide advisory lock per intake         | Ten parallel traffic letters can't race on `n`. Intake takes milliseconds, so serialising costs nothing.                                      |
+| No cache in `assertNoRealValues`                | A few dozen rows. A cache would go stale after `demo:reset`, which runs in another process.                                                   |
+| Real-value errors name the token, not the value | An agent can fix "text contains a real value ([[CHILD_7]])" without ever seeing "Tomáš".                                                      |
+| One viewer, all types                           | Santa is the only human. Roles beyond one key are out of scope.                                                                               |
+| `x-intake-key` on top of the network            | Cheap, and still holds if `apps/api` is ever exposed beyond the tailnet.                                                                      |
+| `/reveal` writes no event                       | Events are the log of what AI and the executor did, shipped to Better Stack. A reveal is Santa looking, not an action.                        |
+| `detokenize` has no HTTP endpoint               | The executor runs in the same process; one fewer way for real text to leave.                                                                  |
 
 ## Invariants
 
@@ -308,14 +310,14 @@ apps/api/src/
 
 ## Acceptance Criteria
 
-- [ ] After `pnpm demo:reset`, posting the live prop letter (Flow 1 body) returns `subject_token = [[CHILD_7]]` and exactly the `text_with_tokens` shown in Flow 1; the request has `city_token = [[CITY_2]]`, `address_token = [[ADDRESS_1]]`, `zone = "CZ-South"`. Running reset + intake again gives the same result.
+- [ ] After `pnpm demo:reset`, posting the live prop letter (Flow 1 body) returns `subject_token = [[CHILD_7]]` and exactly the `text_with_tokens` shown in Flow 1 (no `[[CHILD_8]]`, no new `CHILD` vault row for "Peter"); the request has `city_token = [[CITY_5]]`, `address_token = [[ADDRESS_1]]`, `zone = "US-East"`. Running reset + intake again gives the same result.
 - [ ] A letter mentioning "Tomas" and "TOMÁŠ", with only "Tomáš" flagged, replaces all three with one token; a letter with "v Brně" flagged as `CITY` gets `[[CITY_2]]`; a `CHILD` entity "Santa" stays as plain text.
 - [ ] Ten intakes posted in parallel with distinct new names get ten distinct, gap-free `CHILD` numbers.
 - [ ] `POST /intake` without the key returns 401 and writes nothing; with `INTAKE_SECRET` unset returns 503.
-- [ ] `POST /reveal` with `[[CHILD_7]]` and an unknown token returns `"Tomáš"` and `null`; without the key returns 401.
-- [ ] `assertNoRealValues("Dear Tomas")` throws with message `text contains a real value ([[CHILD_7]])`; `assertNoRealValues("Dear [[CHILD_7]]")` passes.
-- [ ] `detokenize("Dear [[CHILD_7]] in [[CITY_2]], [[CITY_99]]")` returns `"Dear Tomáš in Brno, [[CITY_99]]"`.
-- [ ] `countNamesSeen` returns 0 for the live request after intake, and 1 after a test writes "Tomas" into one of its events.
+- [ ] After the live letter, `POST /reveal` with `[[CHILD_7]]` and an unknown token returns `"Peter Theil"` and `null`; without the key returns 401.
+- [ ] `assertNoRealValues("Dear Peter")` and `assertNoRealValues("dear peter theil")` throw with message `text contains a real value ([[CHILD_7]])`; `assertNoRealValues("Dear [[CHILD_7]]")` passes.
+- [ ] `detokenize("Dear [[CHILD_7]] in [[CITY_5]], [[CITY_99]]")` returns `"Dear Peter Theil in New York, [[CITY_99]]"`.
+- [ ] `countNamesSeen` returns 0 for the live request after intake, and 1 after a test writes "Peter" into one of its events.
 - [ ] A grep of the API logs during a full run finds no vault `real_value`.
 - [ ] `pnpm --filter @repo/api test`, `pnpm check` and `pnpm build` pass.
 

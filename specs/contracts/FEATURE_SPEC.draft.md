@@ -9,26 +9,26 @@ Every module after this one (perception, vault, agent runtime, executor, control
 1. **Tokens:** the format, helpers to parse and display them, and the token types.
 2. **Tool schemas:** every tool an agent can call, its arguments, its result, and which lane may call it.
 3. **Shapes:** organisations, requests, tasks, transfers, alerts, events, lane briefs, and the HTTP payloads of `apps/api`.
-4. **One migration plus seed data:** six organisations, the red bikes (Workshop Prague at 0, Rovaniemi at 3), and a seeded vault, so the live letter always comes out as `Child_7` from `City_2`.
+4. **One migration plus seed data:** six organisations, the robot armies (Workshop Prague at 0, Rovaniemi at 3), and a seeded vault, so the live letter always comes out as `Child_7` from `City_5`.
 
 **Supabase is cut.** It was never set up. The shared tables live in the same Postgres as the vault, owned by `apps/api` (local Docker in dev, Better Stack managed Postgres in Prague if `apps/api` is deployed). The control room polls `apps/api` every second. On stage it looks the same, and it saves the realtime setup.
 
 ## Decisions
 
-| Decision             | Choice                                                                                                                                                                                                                                                                                                                      |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Shared tables        | Same database as the vault: one `DATABASE_URL`, one migration. Only `apps/api` connects to it. Everything is inside Santa's trust boundary.                                                                                                                                                                                 |
-| Tool arguments       | The model passes only what it decides. The runner injects a `ToolContext` (`org_id`, `lane`, `model`, `request_id`, `task_id`) and the tool layer enforces it, so an agent cannot act as another organisation. IDs are integers, so local Llama 8B can copy them reliably.                                                  |
-| Data minimisation    | Each lane gets a **lane brief**, not the whole letter. Only HQ and the card contractor see the letter text. Reindeer Co. gets a zone and a time window. The brief is stored in `tasks.input`, which is what "What Grok saw" shows.                                                                                          |
-| Pinned token numbers | The vault is seeded with `CHILD_1`–`CHILD_6` and `CITY_1`–`CITY_4` (Brno = `CITY_2`), and no addresses. Background letters may only mention seeded children and cities and never an address. The live prop letter (§5) gives Tomáš = `CHILD_7`, Anička = `CHILD_8`, Brno = `CITY_2`, Vánoční 24 = `ADDRESS_1` on every run. |
-| Never tokenised      | Santa, Mrs Claus, Rudolph and the elves are on `NEVER_TOKENISE`, so "Dear Santa" can't take `CHILD_7`. Any other person in a letter to Santa is a `CHILD`; there is no `PERSON` type.                                                                                                                                       |
-| Matching             | Values match without diacritics or case (Tomáš = Tomas = TOMÁŠ). The vault stores the first spelling it saw. The real-value check and `names_seen` match the same way, so "Tomas" leaking to Grok is still caught. Czech city forms map through an alias list (Brně → Brno).                                                |
-| Last hop             | The prop letter carries a street address, which becomes `[[ADDRESS_1]]`. The executor resolves it to the real street and town for the last hop. Reindeer Co. still only sees the zone.                                                                                                                                      |
-| Seed vs reset        | Two separate commands. `pnpm db:seed` inserts reference data and is idempotent. `pnpm demo:reset` wipes run data between rehearsals and puts stock back to seed levels. Migrations stay on kysely-ctl.                                                                                                                      |
-| Deliver              | Automatic. When all four tasks of a request are `done`, the runner calls the executor's `deliver`. One button (the drone capture) starts the whole chain.                                                                                                                                                                   |
-| "0 names seen"       | Computed by a real scan, not hardcoded. `apps/api` searches the request's shared rows for every vault `real_value` and reports the count.                                                                                                                                                                                   |
-| Polling              | Separate endpoints per resource, polled every second by the control room. Tokens only. Real values come only from viewer endpoints, called through a Next.js route handler so the viewer key stays on the server.                                                                                                           |
-| Model keys           | The contract knows `sol`, `luna`, `grok` and `llama`. Provider model IDs (`gpt-6.2-sol`, `gpt-6-luna`, `grok-4.20-0309-non-reasoning`, `llama3.1:8b`) are config in `apps/api`, owned by the agent-runtime spec.                                                                                                            |
+| Decision             | Choice                                                                                                                                                                                                                                                                                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared tables        | Same database as the vault: one `DATABASE_URL`, one migration. Only `apps/api` connects to it. Everything is inside Santa's trust boundary.                                                                                                                                                                                                                                           |
+| Tool arguments       | The model passes only what it decides. The runner injects a `ToolContext` (`org_id`, `lane`, `model`, `request_id`, `task_id`) and the tool layer enforces it, so an agent cannot act as another organisation. IDs are integers, so local Llama 8B can copy them reliably.                                                                                                            |
+| Data minimisation    | Each lane gets a **lane brief**, not the whole letter. Only HQ and the card contractor see the letter text. Reindeer Co. gets a zone and a time window. The brief is stored in `tasks.input`, which is what "What Grok saw" shows.                                                                                                                                                    |
+| Pinned token numbers | The vault is seeded with `CHILD_1`–`CHILD_6` and `CITY_1`–`CITY_5` (Brno = `CITY_2`, New York = `CITY_5`), and no addresses. Background letters may only mention seeded children and Czech seeded cities and never an address. The live prop letter (§5) gives Peter Theil = `CHILD_7` (and his sign-off "Peter" the same token), NY = `CITY_5`, west st. = `ADDRESS_1` on every run. |
+| Never tokenised      | Santa, Mrs Claus, Rudolph and the elves are on `NEVER_TOKENISE`, so "Dear Santa" can't take `CHILD_7`. Any other person in a letter to Santa is a `CHILD`; there is no `PERSON` type.                                                                                                                                                                                                 |
+| Matching             | Values match without diacritics or case (Tomáš = Tomas = TOMÁŠ). The vault stores the first spelling it saw. The real-value check and `names_seen` match the same way, so "Tomas" leaking to Grok is still caught. Czech city forms map through an alias list (Brně → Brno).                                                                                                          |
+| Last hop             | The prop letter carries a street ("west st."), which becomes `[[ADDRESS_1]]`. The executor resolves it to the real street and town for the last hop. Reindeer Co. still only sees the zone.                                                                                                                                                                                           |
+| Seed vs reset        | Two separate commands. `pnpm db:seed` inserts reference data and is idempotent. `pnpm demo:reset` wipes run data between rehearsals and puts stock back to seed levels. Migrations stay on kysely-ctl.                                                                                                                                                                                |
+| Deliver              | Automatic. When all four tasks of a request are `done`, the runner calls the executor's `deliver`. One button (the drone capture) starts the whole chain.                                                                                                                                                                                                                             |
+| "0 names seen"       | Computed by a real scan, not hardcoded. `apps/api` searches the request's shared rows for every vault `real_value` and reports the count.                                                                                                                                                                                                                                             |
+| Polling              | Separate endpoints per resource, polled every second by the control room. Tokens only. Real values come only from viewer endpoints, called through a Next.js route handler so the viewer key stays on the server.                                                                                                                                                                     |
+| Model keys           | The contract knows `sol`, `luna`, `grok` and `llama`. Provider model IDs (`gpt-6.2-sol`, `gpt-6-luna`, `grok-4.20-0309-non-reasoning`, `llama3.1:8b`) are config in `apps/api`, owned by the agent-runtime spec.                                                                                                                                                                      |
 
 ## 1. Tokens (`packages/contract/src/tokens.ts`)
 
@@ -78,6 +78,7 @@ Rules:
 
 - **Stored and sent to models:** `[[TYPE_N]]`. **Displayed to humans:** `Child_7`. Display conversion only happens in the UI.
 - **Stable per value:** the same `(type, normalizeValue(value))` always gets the same token until `demo:reset`. Tomáš, Tomas and TOMÁŠ share one token. `real_value` keeps the first spelling seen.
+- **Name parts share the full name's token:** within one request, a `CHILD` value that is one word of a longer `CHILD` value in the same request ("Peter" next to "Peter Theil") gets the longer value's token and no vault row of its own. `real_value` stays the full name. The real-value checks also look for each word of 3+ letters of a multi-word `CHILD` value, so "Dear Peter" leaking to a model is caught.
 - **Aliases before matching:** the vault maps inflected city forms to the base form first (`CITY_ALIASES` in seed data, e.g. Brně → Brno), so "v Brně" is still `[[CITY_2]]`.
 - **Who is a CHILD:** in a letter to Santa, every person who is not on `NEVER_TOKENISE` is tokenised as `CHILD`. Perception maps every person entity to `CHILD`.
 - `N` counts up per type starting at 1. The vault assigns it in a transaction (vault spec).
@@ -103,7 +104,7 @@ export interface Organisation {
   external: boolean;
 }
 
-export type ItemId = string; // seeded: "red-bike", "lego-set", ...
+export type ItemId = string; // seeded: "robot-army", "red-bike", ...
 export interface Item {
   id: ItemId;
   name: string;
@@ -134,9 +135,9 @@ export interface RequestRow {
   id: number;
   source: RequestSource;
   subject_token: Token;
-  city_token: Token | null; // [[CITY_2]]
+  city_token: Token | null; // [[CITY_5]]
   address_token: Token | null; // [[ADDRESS_1]]; only the live prop letter has one
-  zone: string; // generalised from the city, e.g. "CZ-South"
+  zone: string; // generalised from the city, e.g. "US-East"
   text_with_tokens: string;
   attrs: { age_band?: string; wish?: string };
   item_id: ItemId | null;
@@ -182,7 +183,7 @@ export interface Alert {
   org_id: OrgId;
   item_id: ItemId;
   kind: "out_of_stock";
-  message: string; // "Workshop Prague is out of red bikes"
+  message: string; // "Workshop Prague is out of robotic toy armies"
   opened_at: string;
   resolved_at: string | null;
 }
@@ -334,7 +335,7 @@ export function toolsForLane(lane: Lane): ToolDef[];
 
 `ToolName` is the union of the names above. `deliver` is **not** a model tool:
 
-- **`deliver(request_id)`** (executor, plain code, no model): runs when all four tasks are `done`. It detokenises the card, resolves `address_token` and `city_token` to the real street and town for the last hop (`"Vánoční 24, Brno"`; the town alone if there is no address), builds Santa's reply, moves stock (`qty − 1`, `reserved − 1`) and sets the request to `delivered`. Its `events` row has `actor_kind = "executor"` and `model = null`, and its `result` holds tokens only. The real values exist only in the viewer endpoint's response (§4).
+- **`deliver(request_id)`** (executor, plain code, no model): runs when all four tasks are `done`. It detokenises the card, resolves `address_token` and `city_token` to the real street and town for the last hop (`"west st., New York"`; the town alone if there is no address), builds Santa's reply, moves stock (`qty − 1`, `reserved − 1`) and sets the request to `delivered`. Its `events` row has `actor_kind = "executor"` and `model = null`, and its `result` holds tokens only. The real values exist only in the viewer endpoint's response (§4).
 
 **For every tool call:** the tool layer validates the input against the schema and the `ToolContext`, runs the tool, then writes one `events` row (`ok: false` with the error if it failed). The model gets the `ToolResult` back. **Real-value check:** any free text going into a shared row is rejected if `containsValue(text, real_value)` is true for any vault entry, which ignores case and diacritics. The vault spec implements this as `assertNoRealValues(text)`.
 
@@ -397,7 +398,7 @@ export interface DeliveryReveal {
   // GET /requests/:id/delivery
   request_id: number;
   item_name: string;
-  card_text: string | null; // detokenised card: "Dear Tomáš, ..."; null if the card lane failed
+  card_text: string | null; // detokenised card: "Dear Peter Theil, ..."; null if the card lane failed
   place: string; // real last hop: "<street>, <town>", the town alone, or the zone
 }
 ```
@@ -548,18 +549,19 @@ Plain constants, used by the seed and the reset, and exported from `@repo/db` so
 
 **Items and stock** (only workshops hold stock)
 
-| id               | name           | attrs                            | €   | Prague | Rovaniemi |
-| ---------------- | -------------- | -------------------------------- | --- | ------ | --------- |
-| `red-bike`       | Red bike       | `{ colour: "red", ages: "6-8" }` | 120 | **0**  | **3**     |
-| `lego-set`       | Lego set       | `{ ages: "6-12" }`               | 45  | 4      | 2         |
-| `plush-reindeer` | Plush reindeer | `{ ages: "0-6" }`                | 20  | 20     | 12        |
-| `wooden-sled`    | Wooden sled    | `{ ages: "4-10" }`               | 60  | 2      | 5         |
-| `paint-set`      | Paint set      | `{ ages: "5-12" }`               | 15  | 6      | 3         |
-| `picture-book`   | Picture book   | `{ ages: "3-8" }`                | 12  | 15     | 5         |
+| id               | name             | attrs                            | €   | Prague | Rovaniemi |
+| ---------------- | ---------------- | -------------------------------- | --- | ------ | --------- |
+| `robot-army`     | Robotic toy army | `{ ages: "6-12" }`               | 150 | **0**  | **3**     |
+| `red-bike`       | Red bike         | `{ colour: "red", ages: "6-8" }` | 120 | 2      | 3         |
+| `lego-set`       | Lego set         | `{ ages: "6-12" }`               | 45  | 4      | 2         |
+| `plush-reindeer` | Plush reindeer   | `{ ages: "0-6" }`                | 20  | 20     | 12        |
+| `wooden-sled`    | Wooden sled      | `{ ages: "4-10" }`               | 60  | 2      | 5         |
+| `paint-set`      | Paint set        | `{ ages: "5-12" }`               | 15  | 6      | 3         |
+| `picture-book`   | Picture book     | `{ ages: "3-8" }`                | 12  | 15     | 5         |
 
 Plush reindeer and picture book are stocked deep in Prague, so 10 background letters can never empty them and fire alerts.
 
-**Vault** (`seeded = true`, all names fictional)
+**Vault** (`seeded = true`, children fictional)
 
 | token         | real_value |
 | ------------- | ---------- |
@@ -573,6 +575,7 @@ Plush reindeer and picture book are stocked deep in Prague, so 10 background let
 | `[[CITY_2]]`  | Brno       |
 | `[[CITY_3]]`  | Plzeň      |
 | `[[CITY_4]]`  | Olomouc    |
+| `[[CITY_5]]`  | New York   |
 
 No `ADDRESS` rows are seeded, so the first address the vault sees is `[[ADDRESS_1]]`.
 
@@ -584,6 +587,7 @@ export const CITY_ZONES: Record<string, string> = {
   Ostrava: "CZ-North-East",
   Plzeň: "CZ-West",
   Olomouc: "CZ-East",
+  "New York": "US-East",
 };
 export const FALLBACK_ZONE = "CZ";
 
@@ -598,6 +602,9 @@ export const CITY_ALIASES: Record<string, string> = {
   Plzně: "Plzeň",
   Olomouci: "Olomouc",
   Olomouce: "Olomouc",
+  NY: "New York",
+  "N.Y.": "New York",
+  NYC: "New York",
 };
 ```
 
@@ -605,16 +612,19 @@ Lookups go through `normalizeValue` on both sides, so "brne" and "PLZEN" resolve
 
 ### The live prop letter
 
-Written in **English**, with the plain forms of names and the town, so no Czech grammar gets in the way:
+Handwritten in English, on a dotted notebook page, in two pens. The photo and Qwen's expected reading are in `services/perception/fixtures/` (EXIF and GPS stripped). Line breaks become spaces, and the child's own spelling stays:
 
-> Dear Santa, my name is Tomáš and I am 7. I live at Vánoční 24, Brno. This year I shared my Lego with my sister Anička. Please can I have a red bike? Love, Tomáš
+> Dear Santa My name is Peter Theil I am 7years old I was nice this year (I did talk about anti-christ a little) Please can I get Robotic toy army? I live on the west st. NY Love, Peter
 
-The spoken clip says the same in short. Expected result: Santa stays as is (`NEVER_TOKENISE`), Tomáš → `[[CHILD_7]]`, Anička → `[[CHILD_8]]`, Vánoční 24 → `[[ADDRESS_1]]`, Brno → `[[CITY_2]]`, zone `CZ-South`, age band 6–8. Perception needs to detect the street. GLiNER's address label, plus a regex for `<Capitalised word> <number>` before a known city as a fallback, is a perception-spec requirement.
+A crossed-out word under the address line must be left out of the reading. The child is a joke on a public figure; the system treats the name like any other child's.
+
+Expected result: Santa stays as is (`NEVER_TOKENISE`), Peter Theil → `[[CHILD_7]]`, the sign-off "Peter" → `[[CHILD_7]]` too (a name part, not a second child), west st. → `[[ADDRESS_1]]`, NY → `[[CITY_5]]` (alias of New York), zone `US-East`, age band 6–8, wish "Robotic toy army" → `robot-army`. Perception needs to catch three things the old Czech letter did not have: a lowercase street with no house number, an age written as "7years" with no space, and a first name on its own in the sign-off (perception spec, "Entity detection").
 
 ### Rules for the traffic spec
 
 - The only people background letters may name are the six seeded children (plus Santa and his helpers, who are never tokenised). The only places are the four seeded cities. No addresses.
-- They **never ask for `red-bike`**. They only ask for `plush-reindeer` or `picture-book`, so Rovaniemi keeps its 3 bikes and the alert panel stays quiet until the live letter.
+- They **never ask for `robot-army`**. They only ask for `plush-reindeer` or `picture-book`, so Rovaniemi keeps its 3 robot armies and the alert panel stays quiet until the live letter.
+- They never mention New York; it is seeded only to pin the live letter's `CITY_5`.
 - At most 10 letters.
 - Order on stage: `pnpm demo:reset` → traffic → live letter.
 
@@ -656,7 +666,7 @@ packages/db/
 
 ## Acceptance criteria
 
-- [ ] `pnpm db:reset` succeeds. Prague has 0 red bikes, Rovaniemi has 3. There are 6 organisations and 10 seeded vault rows (Brno = `[[CITY_2]]`).
+- [ ] `pnpm db:reset` succeeds. Prague has 0 robot armies, Rovaniemi has 3. There are 6 organisations and 11 seeded vault rows (Brno = `[[CITY_2]]`, New York = `[[CITY_5]]`).
 - [ ] `pnpm db:seed` run a second time changes nothing.
 - [ ] After inserting a fake request, task, event, transfer, alert and an unseeded vault row, `pnpm demo:reset` brings the database back to exactly the seeded state, and the next request gets `id = 1`.
 - [ ] `src/schema.ts` is regenerated and committed. The `note` table is gone.

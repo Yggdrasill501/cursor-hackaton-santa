@@ -28,9 +28,9 @@ This is demo beat 5 ("Last mile") and feeds beat 6 ("Under the tree"). The card 
 
 The executor has no screen of its own. On the projector it shows up in three places:
 
-1. **Event log:** one row, actor "Executor", model column "no model", action `deliver`, with a summary such as `Child_7 · red bike · from Workshop Prague → [[ADDRESS_1]], [[CITY_2]]` (shown in display form). If parts were missing it adds `no card` or `no stock moved`.
-2. **Organisation graph and stock:** within the next 1 s poll, Workshop Prague's red bike goes from `qty 1, reserved 1` to `qty 0, reserved 0`.
-3. **"What's under the tree":** the request turns `delivered`, the control room fetches the delivery and shows the detokenised card ("Dear Tomáš, the elves in Brno say you shared your Lego with Anička…"), the item and the real place ("Vánoční 24, Brno"). Next to it, "What Grok saw" still shows the same card with tokens. Those two panels side by side are the moment the demo is built around.
+1. **Event log:** one row, actor "Executor", model column "no model", action `deliver`, with a summary such as `Child_7 · robotic toy army · from Workshop Prague → [[ADDRESS_1]], [[CITY_5]]` (shown in display form). If parts were missing it adds `no card` or `no stock moved`.
+2. **Organisation graph and stock:** within the next 1 s poll, Workshop Prague's robot army goes from `qty 1, reserved 1` to `qty 0, reserved 0`.
+3. **"What's under the tree":** the request turns `delivered`, the control room fetches the delivery and shows the detokenised card ("Dear Peter Theil, the elves tell me you were nice this year…"), the item and the real place ("west st., New York"). Next to it, "What Grok saw" still shows the same card with tokens. Those two panels side by side are the moment the demo is built around.
 
 The executor's work feels instant: `deliver` is one database transaction, finished well inside one poll interval.
 
@@ -109,7 +109,7 @@ The runner calls `deliver` once, but a race or a restart could call it again. Th
 5. `place`: `reveal` the `address_token` and `city_token` and join them as `"<street>, <town>"`. If there is no address, use the town alone; if there is no city either, use `requests.zone`. A token the vault can't resolve is left out of the join.
 6. Return `DeliveryReveal` with `cache-control: no-store`. Nothing is written: no event, no log line containing the body.
 
-**Result:** the control room shows "Dear Tomáš…" and "Vánoční 24, Brno". The real values exist only in this HTTP response and in the browser's memory.
+**Result:** the control room shows "Dear Peter Theil…" and "west st., New York". The real values exist only in this HTTP response and in the browser's memory.
 
 ### Flow 5: Background traffic
 
@@ -197,9 +197,9 @@ In `packages/contract/src/api.ts`:
 export interface DeliveryReveal {
   request_id: number;
   item_name: string;
-  /** Detokenised card: "Dear Tomáš, ..."; null if the card lane failed. */
+  /** Detokenised card: "Dear Peter Theil, ..."; null if the card lane failed. */
   card_text: string | null;
-  /** Real last hop, e.g. "Vánoční 24, Brno"; the town alone, or the zone, when there is less. */
+  /** Real last hop, e.g. "west st., New York"; the town alone, or the zone, when there is less. */
   place: string;
 }
 ```
@@ -251,9 +251,9 @@ The module imports `@repo/db`, `@repo/contract` and the vault module. It must no
 
 ## Acceptance criteria
 
-- [ ] After `pnpm demo:reset` and the live letter, Workshop Prague's red bike ends at `qty 0, reserved 0`, Rovaniemi at `qty 2, reserved 0`, and the request is `delivered`.
+- [ ] After `pnpm demo:reset` and the live letter, Workshop Prague's robot army ends at `qty 0, reserved 0`, Rovaniemi at `qty 2, reserved 0`, and the request is `delivered`.
 - [ ] Exactly one `deliver` event with `actor_kind = "executor"`, `model = null`, `org_id = null`; its `args` and `result` contain tokens and no real values.
-- [ ] `GET /requests/1/delivery` with the key returns a `card_text` containing "Tomáš" and no `[[`, and `place = "Vánoční 24, Brno"`. Without the key: `401`. Before delivery: `409`.
+- [ ] `GET /requests/1/delivery` with the key returns a `card_text` containing "Peter Theil" and no `[[`, and `place = "west st., New York"`. Without the key: `401`. Before delivery: `409`.
 - [ ] `Stats` for the live request: `organisations 6`, `actions 12`, `names_seen 0` after delivery.
 - [ ] Calling `deliver` again returns `already_delivered: true` and changes nothing (same stock, same number of events).
 - [ ] With the card task forced to `failed`: the request is delivered, `missing = ["card"]`, `card_text = null`, and the stock still moves.
