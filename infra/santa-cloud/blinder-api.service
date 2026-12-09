@@ -1,0 +1,14 @@
+[Unit]
+Description=Blinder apps/api (vault, agent tools, executor)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/blinder/apps/api
+ExecStart=/usr/bin/node --import tsx src/main.ts
+Environment=NODE_ENV=production
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

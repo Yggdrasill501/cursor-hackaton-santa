@@ -57,7 +57,7 @@ One letter starts a blind supply chain across six organisations. The work runs i
 - **Lanes run in parallel.** Four sequential agent loops would blow the 25 seconds. Rehearse with a stopwatch.
 - **Grok is a guest.** If it's slow or down, that lane falls back to Claude and the event log labels it honestly.
 - **Background traffic is real.** Before the pitch, run about 10 seeded letters (text input, no perception) through the same pipeline on Haiku. The control room shows them as traffic, with the live letter highlighted.
-- **Real names never touch Supabase.** The control room runs on the laptop as Santa's logged-in viewer. The real-value column, the tree tag and the printed card are fetched from the vault in Santa's cloud through `reveal` (over Tailscale), never stored in shared tables.
+- **Real names never touch the shared tables.** The control room runs on the laptop as Santa's logged-in viewer. The real-value column, the tree tag and the printed card are fetched from the vault in Santa's cloud through `reveal` (over Tailscale), never stored in shared tables.
 - **Fallback:** a pre-recorded video of the whole demo.
 
 ### What's real and what's simulated
@@ -147,7 +147,6 @@ sequenceDiagram
   participant P as Phone = elf-drone
   participant PR as Perception (laptop, FastAPI)
   participant API as apps/api (Better Stack, Prague): vault + agent tools + executor
-  participant S as Supabase (tokenised tables, realtime)
   participant AG as Agents (Claude, Grok, Llama, Haiku)
   participant CR as Control room (laptop, projector)
 
@@ -155,12 +154,12 @@ sequenceDiagram
   PR->>PR: Whisper transcribes, Qwen2.5-VL reads the letter, GLiNER + regex find entities
   PR->>API: detected entities + text (Tailscale)
   API->>API: vault stores Tomáš → CHILD_7, Brno → CITY_2
-  API->>S: tokenised request (CHILD_7, age 6-8, red bike, zone CZ-South)
+  API->>API: shared tables get the tokenised request (CHILD_7, age 6-8, red bike, zone CZ-South)
   AG->>API: tool calls with tokens (verdict, stock, card, route, ledger)
-  API->>S: events rows, task outputs, transfers
+  API->>API: events rows, task outputs, transfers
   API->>API: executor detokenises card, address, reply
   API->>CR: real reply text (Tailscale) → laptop speaks it with local TTS
-  S-->>CR: graph, alert, event log (realtime)
+  CR->>API: polls graph, alert, event log every second (tokens only)
   CR->>API: reveal(token) for the real-value column and tree tag (Tailscale)
 ```
 
@@ -174,7 +173,7 @@ sequenceDiagram
 | Agent tools   | `apps/api`: tool endpoints, each writes an `events` row                                                                                                                                                   | Santa's cloud  |
 | Agent runner  | `apps/api`: HQ agent, then four lanes in parallel. The Llama lane calls Ollama on the laptop over Tailscale.                                                                                              | Santa's cloud  |
 | Executor      | `apps/api`: plain TypeScript, detokenise → act → re-tokenise results                                                                                                                                      | Santa's cloud  |
-| Shared tables | Supabase: organisations, stock, requests, transfers, tasks, events. Tokens only. Realtime drives the control room.                                                                                        | Cloud          |
+| Shared tables | Same Postgres as the vault, owned by `apps/api`: organisations, stock, requests, transfers, tasks, alerts, events. Tokens only. The control room polls `apps/api` every second.                           | Santa's cloud  |
 | Agents        | Claude Sonnet (HQ, workshops), Claude Haiku (finance, background traffic), Grok (card contractor), Llama 3.1 8B via Ollama (Reindeer Co.)                                                                 | Cloud / laptop |
 | Santa's voice | Local TTS (Kokoro / Piper), because the reply contains the real name                                                                                                                                      | Laptop         |
 | Control room  | `apps/web` on the laptop, fullscreen on the projector. Spec: `specs/control-room-design/FEATURE_SPEC.draft.md`                                                                                            | Laptop         |
@@ -182,7 +181,7 @@ sequenceDiagram
 
 ### Data model
 
-Shared (Supabase, tokens only):
+Full schema and seed: `specs/contracts/FEATURE_SPEC.draft.md`. Shared tables (tokens only, same Postgres as the vault):
 
 - `organisations(id, name, kind)`: Santa HQ, Workshop Prague, Workshop Rovaniemi, Card contractor, Reindeer Co., Mrs Claus Finance
 - `items(id, name, attrs jsonb)`

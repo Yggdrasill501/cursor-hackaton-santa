@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sailing Home for Christmas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* colours */
+    --bg: #263c66;        /* deep calm sea */
+    --surface: #f6c4a0;   /* peach twilight */
+    --text: #fff4e6;      /* warm cream */
+    --muted: #f6dcd8;     /* rose mist */
+    --accent: #ffd48a;    /* lantern gold */
+    /* type */
+    --font-display: "Fredoka", "Baloo 2", system-ui, sans-serif;
+    --font-body: "Patrick Hand", "Comic Neue", system-ui, sans-serif;
+    --size-display: 5.6cqw;           /* ~108px at 1920 */
+    --size-body: max(20px, 1.8cqw);   /* ~35px at 1920 */
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
+
+  /* 16:9 stage that always covers the viewport; exact fit at 1920x1080 */
+  .stage {
+    position: fixed; left: 50%; top: 50%;
+    width: max(100vw, 177.7778vh);
+    height: max(100vh, 56.25vw);
+    transform: translate(-50%, -50%);
+    container-type: size;
+    overflow: hidden;
+  }
+  .scene, .grain { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* ---------- lettering ---------- */
+  .copy {
+    position: absolute; left: 6.25%; top: 11%;
+    max-width: 40%;
+    color: var(--text);
+    z-index: 3;
+  }
+  .copy h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--size-display);
+    line-height: 1.02;
+    letter-spacing: 0.005em;
+    text-shadow: 0 0 28px rgba(255, 210, 170, .45), 0 5px 0 rgba(96, 82, 150, .28);
+  }
+  .copy h1 span { display: block; color: var(--accent); }
+  .copy p {
+    margin: 1.6cqw 0 0;
+    font-family: var(--font-body);
+    font-size: var(--size-body);
+    line-height: 1.3;
+    color: var(--muted);
+    max-width: 36cqw;
+    text-shadow: 0 2px 14px rgba(70, 60, 120, .55);
+  }
+
+  /* ---------- snow (pure CSS) ---------- */
+  .snow { position: absolute; left: -40px; right: -40px; pointer-events: none; z-index: 2; }
+  .snow::before {
+    content: ""; position: absolute; inset: 0;
+    background-repeat: repeat;
+  }
+  .snow.far  { top: -360px; bottom: 0; animation: sway 9s ease-in-out infinite alternate; opacity: .7; }
+  .snow.mid  { top: -520px; bottom: 0; animation: sway 7s ease-in-out infinite alternate-reverse; opacity: .85; }
+  .snow.near { top: -700px; bottom: 0; animation: sway 6s ease-in-out infinite alternate; filter: blur(1px); }
+  .snow.far::before {
+    background-size: 360px 360px;
+    background-image:
+      radial-gradient(circle at 12% 18%, #fff 0 1.6px, transparent 2.4px),
+      radial-gradient(circle at 46% 8%,  #fff 0 1.4px, transparent 2.2px),
+      radial-gradient(circle at 78% 36%, #fff 0 1.8px, transparent 2.6px),
+      radial-gradient(circle at 30% 62%, #fff 0 1.4px, transparent 2.2px),
+      radial-gradient(circle at 64% 74%, #fff 0 1.6px, transparent 2.4px),
+      radial-gradient(circle at 90% 88%, #fff 0 1.3px, transparent 2px),
+      radial-gradient(circle at 6% 92%,  #fff 0 1.5px, transparent 2.3px);
+    animation: fall360 26s linear infinite;
+  }
+  .snow.mid::before {
+    background-size: 520px 520px;
+    background-image:
+      radial-gradient(circle at 20% 12%, #fff8f2 0 2.4px, transparent 3.4px),
+      radial-gradient(circle at 58% 28%, #fff8f2 0 2.8px, transparent 3.8px),
+      radial-gradient(circle at 86% 10%, #fff8f2 0 2.2px, transparent 3.2px),
+      radial-gradient(circle at 8% 52%,  #fff8f2 0 2.6px, transparent 3.6px),
+      radial-gradient(circle at 42% 70%, #fff8f2 0 2.4px, transparent 3.4px),
+      radial-gradient(circle at 74% 58%, #fff8f2 0 2.8px, transparent 3.8px),
+      radial-gradient(circle at 92% 84%, #fff8f2 0 2.2px, transparent 3.2px);
+    animation: fall520 18s linear infinite;
+  }
+  .snow.near::before {
+    background-size: 700px 700px;
+    background-image:
+      radial-gradient(circle at 14% 22%, rgba(255,250,246,.95) 0 3.6px, transparent 5px),
+      radial-gradient(circle at 62% 14%, rgba(255,250,246,.95) 0 4.2px, transparent 5.6px),
+      radial-gradient(circle at 36% 58%, rgba(255,250,246,.95) 0 3.4px, transparent 4.8px),
+      radial-gradient(circle at 84% 46%, rgba(255,250,246,.95) 0 4px, transparent 5.4px),
+      radial-gradient(circle at 70% 86%, rgba(255,250,246,.95) 0 3.6px, transparent 5px);
+    animation: fall700 13s linear infinite;
+  }
+  @keyframes fall360 { to { transform: translateY(360px); } }
+  @keyframes fall520 { to { transform: translateY(520px); } }
+  @keyframes fall700 { to { transform: translateY(700px); } }
+  @keyframes sway { from { transform: translateX(-24px); } to { transform: translateX(24px); } }
+
+  .grain { pointer-events: none; z-index: 4; }
+  .grain .fine { opacity: .09; mix-blend-mode: overlay; }
+  .grain .mottle { opacity: .10; mix-blend-mode: soft-light; }
+
+  /* ---------- scene animation ---------- */
+  .star { fill: #fff6e2; }
+  .t0 { animation: twinkle 3.4s ease-in-out infinite; }
+  .t1 { animation: twinkle 4.6s ease-in-out -1.2s infinite; }
+  .t2 { animation: twinkle 2.8s ease-in-out -2s infinite; }
+  .t3 { animation: twinkle 5.2s ease-in-out -.6s infinite; }
+  @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+
+  .sparkle { transform-box: fill-box; transform-origin: center; animation: sparkle 4s ease-in-out infinite; }
+  .sparkle.s2 { animation-delay: -1.4s; }
+  .sparkle.s3 { animation-delay: -2.6s; }
+  @keyframes sparkle { 0%, 100% { transform: scale(1) rotate(0deg); opacity: .95; } 50% { transform: scale(.55) rotate(20deg); opacity: .5; } }
+
+  .drift-slow { animation: drift 46s ease-in-out infinite alternate; }
+  .drift-slower { animation: drift 64s ease-in-out -20s infinite alternate-reverse; }
+  @keyframes drift { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
+
+  .ripples { animation: ripple 9s ease-in-out infinite alternate; }
+  @keyframes ripple { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+
+  .glint { fill: #ffe2a4; transform-box: fill-box; transform-origin: center; animation: shimmer 3.8s ease-in-out infinite; }
+  .g1 { animation-delay: -.7s; } .g2 { animation-delay: -1.5s; } .g3 { animation-delay: -2.3s; } .g4 { animation-delay: -3.1s; }
+  @keyframes shimmer { 0%, 100% { opacity: .9; transform: scaleX(1); } 50% { opacity: .35; transform: scaleX(.66); } }
+
+  .bob { transform-box: view-box; transform-origin: 770px 843px; animation: bob 6.5s ease-in-out infinite; }
+  .bob-ref { transform-box: view-box; transform-origin: 770px 843px; animation: bobref 6.5s ease-in-out infinite; }
+  @keyframes bob    { 0%, 100% { transform: translateY(0) rotate(-.8deg); } 50% { transform: translateY(-7px) rotate(.8deg); } }
+  @keyframes bobref { 0%, 100% { transform: translateY(0) rotate(.8deg); }  50% { transform: translateY(7px) rotate(-.8deg); } }
+
+  .bulb { animation: blink 2.6s ease-in-out infinite; }
+  .b1 { fill: #ffd27a; } .b2 { fill: #ffa3ad; } .b3 { fill: #aeeed6; } .b4 { fill: #ffc58e; } .b5 { fill: #d9c0ff; }
+  .d1 { animation-delay: -.45s; } .d2 { animation-delay: -.9s; } .d3 { animation-delay: -1.35s; } .d4 { animation-delay: -1.8s; } .d5 { animation-delay: -2.2s; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .42; } }
+
+  .flutter { transform-box: fill-box; transform-origin: left center; animation: flutter 2.4s ease-in-out infinite; }
+  @keyframes flutter { 0%, 100% { transform: scaleX(1) skewY(0deg); } 50% { transform: scaleX(.86) skewY(4deg); } }
+
+  .puff { transform-box: fill-box; transform-origin: center; animation: puff 6s ease-out infinite; opacity: 0; }
+  .p2 { animation-delay: -2s; } .p3 { animation-delay: -4s; }
+  @keyframes puff {
+    0%   { transform: translate(0, 0) scale(.5); opacity: 0; }
+    15%  { opacity: .75; }
+    100% { transform: translate(26px, -70px) scale(1.7); opacity: 0; }
+  }
+
+  .flame { animation: flicker 1.8s ease-in-out infinite; }
+  .flame.l2 { animation-duration: 2.3s; animation-delay: -.8s; }
+  .flame.l3 { animation-duration: 2s; animation-delay: -1.3s; }
+  @keyframes flicker { 0%, 100% { opacity: 1; } 40% { opacity: .82; } 60% { opacity: .95; } 80% { opacity: .78; } }
+
+  .halo { animation: breathe 5s ease-in-out infinite; }
+  @keyframes breathe { 0%, 100% { opacity: .85; } 50% { opacity: .6; } }
+
+  .float { animation: floaty 5s ease-in-out infinite; }
+  .float.f2 { animation-duration: 6.2s; animation-delay: -2s; }
+  .float.f3 { animation-duration: 5.6s; animation-delay: -3.4s; }
+  .float.f4 { animation-duration: 6.8s; animation-delay: -1s; }
+  @keyframes floaty { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+
+  .wisp { transform-box: fill-box; transform-origin: center; animation: wisp 7s ease-in-out infinite; }
+  .w2 { animation-duration: 8.5s; animation-delay: -3s; }
+  .w3 { animation-duration: 9.5s; animation-delay: -5s; }
+  .w4 { animation-duration: 7.8s; animation-delay: -1.5s; }
+  @keyframes wisp {
+    0%, 100% { transform: translate(0, 0); opacity: .9; }
+    33% { transform: translate(10px, -14px); opacity: .5; }
+    66% { transform: translate(-8px, -6px); opacity: 1; }
+  }
+
+  .breath { transform-box: fill-box; transform-origin: center bottom; animation: breath 4s ease-in-out infinite; }
+  @keyframes breath { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, .97); } }
+
+  .tailwag { transform-box: fill-box; transform-origin: left bottom; animation: wag 3s ease-in-out infinite; }
+  @keyframes wag { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-12deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+
+  <svg class="scene" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A little wooden ferry with string lights and a tiny Christmas tree glides across a calm golden sea at dusk toward a snowy island with a glowing cottage, under a huge soft moon.">
+    <defs>
+      <!-- ===== gradients ===== -->
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="660" gradientUnits="userSpaceOnUse">
+        <stop offset="0"    stop-color="#47698f"/>
+        <stop offset=".26"  stop-color="#7680b8"/>
+        <stop offset=".48"  stop-color="#ad8fc6"/>
+        <stop offset=".68"  stop-color="#df9fbb"/>
+        <stop offset=".85"  stop-color="#f4bda2"/>
+        <stop offset="1"    stop-color="#fbdcb6"/>
+      </linearGradient>
+      <linearGradient id="sea" x1="0" y1="646" x2="0" y2="1080" gradientUnits="userSpaceOnUse">
+        <stop offset="0"   stop-color="#eab4a8"/>
+        <stop offset=".05" stop-color="#c79cbc"/>
+        <stop offset=".16" stop-color="#8582b6"/>
+        <stop offset=".38" stop-color="#506497"/>
+        <stop offset=".7"  stop-color="#33497a"/>
+        <stop offset="1"   stop-color="#243a66"/>
+      </linearGradient>
+      <radialGradient id="moonHaloBig">
+        <stop offset="0"   stop-color="#fff0d8" stop-opacity=".55"/>
+        <stop offset=".45" stop-color="#ffd9c4" stop-opacity=".22"/>
+        <stop offset="1"   stop-color="#ffd0c0" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="moonHaloSmall">
+        <stop offset=".6"  stop-color="#fff6e4" stop-opacity=".7"/>
+        <stop offset="1"   stop-color="#fff0dc" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="moonBody" cx=".4" cy=".36" r=".7">
+        <stop offset="0"   stop-color="#fffbef"/>
+        <stop offset=".55" stop-color="#fdebcb"/>
+        <stop offset="1"   stop-color="#f4cfa6"/>
+      </radialGradient>
+      <linearGradient id="cloudWarm" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0"   stop-color="#ffe9da"/>
+        <stop offset=".55" stop-color="#f1bfc8"/>
+        <stop offset="1"   stop-color="#c79bc7"/>
+      </linearGradient>
+      <linearGradient id="cloudCool" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0"   stop-color="#f6d4dc"/>
+        <stop offset="1"   stop-color="#a88dc4"/>
+      </linearGradient>
+      <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0"   stop-color="#fcdcb8" stop-opacity="0"/>
+        <stop offset=".6"  stop-color="#fde2bf" stop-opacity=".7"/>
+        <stop offset="1"   stop-color="#fbd6b8" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#c3a6d0"/>
+        <stop offset="1" stop-color="#d9aec4"/>
+      </linearGradient>
+      <linearGradient id="mtnNear" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#9f87bd"/>
+        <stop offset="1" stop-color="#b996bf"/>
+      </linearGradient>
+      <linearGradient id="snowMain" x1="0" y1="460" x2="0" y2="664" gradientUnits="userSpaceOnUse">
+        <stop offset="0"   stop-color="#fff9f4"/>
+        <stop offset=".5"  stop-color="#f3e2ec"/>
+        <stop offset="1"   stop-color="#cdb5d8"/>
+      </linearGradient>
+      <linearGradient id="snowBack" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f1e0ec"/>
+        <stop offset="1" stop-color="#c2a9d2"/>
+      </linearGradient>
+      <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#8f74a0"/>
+        <stop offset="1" stop-color="#5c4d7a"/>
+      </linearGradient>
+      <linearGradient id="pineFill" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#5a9192"/>
+        <stop offset="1" stop-color="#2f5768"/>
+      </linearGradient>
+      <radialGradient id="warmHalo">
+        <stop offset="0"   stop-color="#ffd690" stop-opacity=".75"/>
+        <stop offset=".4"  stop-color="#ffbf86" stop-opacity=".3"/>
+        <stop offset="1"   stop-color="#ffb08a" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="lanternHalo">
+        <stop offset="0"   stop-color="#ffe2a0" stop-opacity=".9"/>
+        <stop offset=".35" stop-color="#ffc77a" stop-opacity=".35"/>
+        <stop offset="1"   stop-color="#ffb070" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="windowGlow" cx=".5" cy=".6" r=".7">
+        <stop offset="0"   stop-color="#fff2c2"/>
+        <stop offset=".6"  stop-color="#ffd27e"/>
+        <stop offset="1"   stop-color="#f7a95e"/>
+      </radialGradient>
+      <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff0c4"/>
+        <stop offset="1" stop-color="#ffb46a"/>
+      </linearGradient>
+      <linearGradient id="hull" x1="0" y1="730" x2="0" y2="866" gradientUnits="userSpaceOnUse">
+        <stop offset="0"   stop-color="#c47e58"/>
+        <stop offset=".5"  stop-color="#a5603f"/>
+        <stop offset="1"   stop-color="#7c4434"/>
+      </linearGradient>
+      <linearGradient id="cabinWall" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f2d2a6"/>
+        <stop offset="1" stop-color="#ddb184"/>
+      </linearGradient>
+      <linearGradient id="roofRose" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d8707a"/>
+        <stop offset="1" stop-color="#b0525f"/>
+      </linearGradient>
+      <linearGradient id="snowCap" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="1" stop-color="#ead9ea"/>
+      </linearGradient>
+      <linearGradient id="woodV" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#a26a4f"/>
+        <stop offset="1" stop-color="#7e4f3e"/>
+      </linearGradient>
+      <linearGradient id="cottageWall" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#cf9068"/>
+        <stop offset="1" stop-color="#a6684e"/>
+      </linearGradient>
+      <linearGradient id="treeFill" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#5fa185"/>
+        <stop offset="1" stop-color="#2f6b5c"/>
+      </linearGradient>
+      <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fffaf4"/>
+        <stop offset="1" stop-color="#eadcf0"/>
+      </linearGradient>
+      <radialGradient id="vignette" cx=".5" cy=".46" r=".72">
+        <stop offset=".62" stop-color="#2a2350" stop-opacity="0"/>
+        <stop offset="1"   stop-color="#221c48" stop-opacity=".42"/>
+      </radialGradient>
+      <linearGradient id="fadeDown" x1="0" y1="843" x2="0" y2="1060" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#fff"/>
+        <stop offset="1" stop-color="#000"/>
+      </linearGradient>
+      <linearGradient id="fadeIsland" x1="0" y1="656" x2="0" y2="860" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#fff"/>
+        <stop offset="1" stop-color="#000"/>
+      </linearGradient>
+
+      <!-- ===== filters ===== -->
+      <filter id="glow" x="-150%" y="-150%" width="400%" height="400%">
+        <feGaussianBlur stdDeviation="3.5" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="glowWide" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="7" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="1.2"/>
+      </filter>
+      <filter id="blurBig" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="28"/>
+      </filter>
+      <filter id="blurMid" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="9"/>
+      </filter>
+      <filter id="paint" x="-5%" y="-25%" width="110%" height="150%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feGaussianBlur in="d" stdDeviation="0.7"/>
+      </filter>
+      <filter id="glintFx" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02 0.2" numOctaves="2" seed="11" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feGaussianBlur in="d" stdDeviation="4" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="d"/></feMerge>
+      </filter>
+      <filter id="ripple" x="-10%" y="-10%" width="120%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.004 0.08" numOctaves="2" seed="5" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="20" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feGaussianBlur in="d" stdDeviation="2.6"/>
+      </filter>
+
+      <!-- ===== clips & masks ===== -->
+      <clipPath id="aboveWater">
+        <path d="M0 0 H1920 V844 C1500 844 1120 846 1040 843 C980 840 940 847 880 843 C820 839 760 847 700 843 C640 839 580 847 520 843 C480 841 300 844 0 844 Z"/>
+      </clipPath>
+      <clipPath id="belowWater"><rect x="0" y="843" width="1920" height="240"/></clipPath>
+      <clipPath id="belowHorizon"><rect x="0" y="657" width="1920" height="430"/></clipPath>
+      <mask id="fadeBoat" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+        <rect x="0" y="843" width="1920" height="240" fill="url(#fadeDown)"/>
+      </mask>
+      <mask id="fadeIsl" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+        <rect x="0" y="656" width="1920" height="430" fill="url(#fadeIsland)"/>
+      </mask>
+      <clipPath id="hullClip">
+        <path d="M455 742 Q470 760 490 762 L1030 762 Q1060 755 1078 730 Q1070 800 1010 838 Q960 862 880 864 L600 864 Q520 862 490 830 Q462 795 455 742 Z"/>
+      </clipPath>
+
+      <!-- ===== reusable art ===== -->
+      <symbol id="pine" viewBox="0 0 100 160">
+        <rect x="45" y="136" width="10" height="22" rx="4" fill="#6f5065"/>
+        <path d="M6 138 C20 120 35 100 50 72 C65 100 80 120 94 138 C72 150 28 150 6 138 Z" fill="url(#pineFill)"/>
+        <path d="M15 102 C28 86 40 66 50 44 C60 66 72 86 85 102 C66 112 34 112 15 102 Z" fill="url(#pineFill)"/>
+        <path d="M25 64 C36 50 44 30 50 8 C56 30 64 50 75 64 C62 71 38 71 25 64 Z" fill="url(#pineFill)"/>
+        <path d="M38 34 C44 24 48 14 50 8 C52 14 56 24 62 34 C56 39 44 39 38 34 Z" fill="#fff8f4"/>
+        <path d="M30 74 C38 66 46 60 50 58 C56 62 64 68 70 76 C60 80 40 80 30 74 Z" fill="#fbf0f4" opacity=".95"/>
+        <path d="M20 112 C30 104 42 96 50 94 C60 98 72 106 80 114 C64 118 36 118 20 112 Z" fill="#f6e8f1" opacity=".9"/>
+        <ellipse cx="22" cy="138" rx="10" ry="4" fill="#fbf2f6"/>
+        <ellipse cx="76" cy="139" rx="12" ry="4" fill="#efe0ec"/>
+      </symbol>
+
+      <g id="floater">
+        <ellipse cx="30" cy="66" rx="20" ry="4" fill="#ffd690" opacity=".55" filter="url(#soft)"/>
+        <rect x="23" y="66" width="14" height="40" rx="7" fill="#ffd690" opacity=".28" filter="url(#blurMid)"/>
+        <circle class="halo" cx="30" cy="38" r="38" fill="url(#lanternHalo)"/>
+        <path d="M4 56 Q30 68 56 56 Q52 66 30 67 Q8 66 4 56 Z" fill="#c8766a"/>
+        <path d="M8 57 Q30 64 52 57" stroke="#e6a186" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <rect class="flame" x="17" y="22" width="26" height="34" rx="10" fill="url(#paper)" filter="url(#glow)"/>
+        <path d="M24 24 Q22 39 24 54 M36 24 Q38 39 36 54" stroke="#f0a160" stroke-width="1.6" fill="none" opacity=".6"/>
+        <rect x="19" y="17" width="22" height="7" rx="3.5" fill="#c65e6a"/>
+        <rect x="19" y="54" width="22" height="5" rx="2.5" fill="#c65e6a"/>
+        <circle cx="30" cy="14" r="3" fill="#c65e6a"/>
+      </g>
+
+      <!-- ===== snowy island with cottage ===== -->
+      <g id="island">
+        <!-- back hill -->
+        <path d="M1560 600 C1600 520 1700 440 1800 412 C1850 398 1890 392 1920 390 L1920 600 Z" fill="url(#snowBack)" filter="url(#paint)"/>
+        <g opacity=".5">
+          <use href="#pine" x="1724" y="408" width="34" height="54"/>
+          <use href="#pine" x="1770" y="380" width="38" height="60"/>
+          <use href="#pine" x="1820" y="360" width="40" height="64"/>
+          <use href="#pine" x="1862" y="340" width="44" height="70"/>
+        </g>
+        <!-- main snow body -->
+        <path d="M1318 652 C1366 626 1424 614 1472 596 C1534 556 1604 520 1684 504 C1764 488 1844 468 1920 460 L1920 664 L1318 664 Z" fill="url(#snowMain)" filter="url(#paint)"/>
+        <path d="M1330 646 C1376 624 1428 612 1474 596 C1536 556 1606 522 1686 506" stroke="#fffdf8" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85" filter="url(#soft)"/>
+        <ellipse cx="1800" cy="612" rx="170" ry="34" fill="#bea5d2" opacity=".45" filter="url(#blurMid)"/>
+        <ellipse cx="1500" cy="640" rx="140" ry="16" fill="#c6add6" opacity=".4" filter="url(#blurMid)"/>
+        <!-- rock shoreline -->
+        <path d="M1300 662 C1330 650 1362 654 1400 656 C1500 650 1600 657 1700 652 C1800 649 1880 654 1920 651 L1920 674 C1800 669 1600 671 1450 669 C1380 668 1330 668 1300 662 Z" fill="url(#rock)" filter="url(#paint)"/>
+
+        <!-- pines (left) -->
+        <use href="#pine" x="1408" y="572" width="44" height="70"/>
+        <use href="#pine" x="1434" y="538" width="58" height="92"/>
+
+        <!-- cottage -->
+        <circle class="halo" cx="1590" cy="540" r="200" fill="url(#warmHalo)"/>
+        <rect x="1632" y="440" width="18" height="44" rx="3" fill="#8a6f92"/>
+        <ellipse cx="1641" cy="440" rx="12" ry="5" fill="#fffaf6"/>
+        <circle class="puff"    cx="1644" cy="424" r="7"  fill="#f6e7ef"/>
+        <circle class="puff p2" cx="1644" cy="424" r="8"  fill="#f3e2ee"/>
+        <circle class="puff p3" cx="1644" cy="424" r="6"  fill="#f8ecf2"/>
+        <rect x="1522" y="500" width="136" height="76" rx="9" fill="url(#cottageWall)"/>
+        <path d="M1526 516 H1654 M1526 532 H1654 M1526 548 H1654 M1526 564 H1654" stroke="#b77a58" stroke-width="2" opacity=".5"/>
+        <path d="M1504 512 Q1500 502 1510 494 L1580 440 Q1590 432 1600 440 L1670 494 Q1680 502 1676 512 Z" fill="url(#roofRose)"/>
+        <path d="M1498 504 C1496 492 1506 484 1514 480 L1578 432 C1585 426 1595 426 1602 432 L1666 480 C1676 486 1684 494 1682 504 C1674 498 1664 500 1660 508 C1652 500 1640 502 1636 508 C1628 500 1614 502 1610 508 C1600 500 1586 500 1580 508 C1572 500 1558 502 1552 508 C1544 500 1530 502 1526 508 C1518 500 1504 500 1498 504 Z" fill="url(#snowCap)"/>
+        <g filter="url(#glowWide)">
+          <circle cx="1590" cy="470" r="10" fill="url(#windowGlow)"/>
+          <rect class="flame" x="1534" y="516" width="30" height="28" rx="6" fill="url(#windowGlow)"/>
+          <rect class="flame l2" x="1616" y="516" width="30" height="28" rx="6" fill="url(#windowGlow)"/>
+        </g>
+        <path d="M1549 517 V543 M1535 530 H1563 M1631 517 V543 M1617 530 H1645 M1580 470 H1600 M1590 460 V480" stroke="#b87556" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="1530" y="542" width="38" height="6" rx="3" fill="#fffaf6"/>
+        <rect x="1612" y="542" width="38" height="6" rx="3" fill="#fffaf6"/>
+        <path d="M1576 576 V534 Q1576 520 1590 520 Q1604 520 1604 534 V576 Z" fill="#7d4b46"/>
+        <circle cx="1590" cy="538" r="6.5" fill="none" stroke="#4f8a6c" stroke-width="3.5"/>
+        <circle cx="1590" cy="544" r="2.4" fill="#e0606e"/>
+        <circle cx="1599" cy="556" r="1.8" fill="#f2c27a"/>
+        <ellipse cx="1549" cy="586" rx="34" ry="8" fill="#ffd28a" opacity=".45" filter="url(#soft)"/>
+        <ellipse cx="1631" cy="586" rx="34" ry="8" fill="#ffd28a" opacity=".45" filter="url(#soft)"/>
+        <path d="M1498 580 C1530 566 1560 572 1590 576 C1620 570 1652 566 1692 580 C1650 590 1540 590 1498 580 Z" fill="#fffaf6"/>
+
+        <!-- pines (right) -->
+        <use href="#pine" x="1665" y="404" width="70" height="112"/>
+        <use href="#pine" x="1721" y="420" width="54" height="86"/>
+        <use href="#pine" x="1772" y="370" width="78" height="124"/>
+        <use href="#pine" x="1838" y="384" width="61" height="98"/>
+        <use href="#pine" x="1886" y="396" width="50" height="80"/>
+
+        <!-- path lanterns -->
+        <rect x="1498" y="560" width="4" height="30" rx="2" fill="#6d5470"/>
+        <circle class="halo" cx="1500" cy="560" r="26" fill="url(#lanternHalo)"/>
+        <rect class="flame" x="1494" y="552" width="12" height="14" rx="4" fill="url(#paper)" filter="url(#glow)"/>
+        <rect x="1448" y="584" width="4" height="30" rx="2" fill="#6d5470"/>
+        <circle class="halo" cx="1450" cy="584" r="26" fill="url(#lanternHalo)"/>
+        <rect class="flame l2" x="1444" y="576" width="12" height="14" rx="4" fill="url(#paper)" filter="url(#glow)"/>
+
+        <!-- little dock -->
+        <rect x="1328" y="653" width="6" height="20" rx="2" fill="#6f4a45"/>
+        <rect x="1362" y="653" width="6" height="18" rx="2" fill="#6f4a45"/>
+        <rect x="1396" y="653" width="6" height="16" rx="2" fill="#6f4a45"/>
+        <rect x="1320" y="647" width="110" height="9" rx="4" fill="#a26f58"/>
+        <rect x="1334" y="616" width="4" height="34" rx="2" fill="#6d5470"/>
+        <circle class="halo" cx="1336" cy="612" r="34" fill="url(#lanternHalo)"/>
+        <rect class="flame l3" x="1329" y="604" width="14" height="16" rx="5" fill="url(#paper)" filter="url(#glow)"/>
+        <rect x="1328" y="600" width="16" height="5" rx="2.5" fill="#c65e6a"/>
+      </g>
+
+      <!-- ===== the ferry ===== -->
+      <g id="boatArt">
+        <circle class="halo" cx="690" cy="690" r="230" fill="url(#warmHalo)" opacity=".7"/>
+
+        <!-- stern pole + lantern -->
+        <rect x="474" y="590" width="8" height="176" rx="4" fill="url(#woodV)"/>
+        <circle cx="478" cy="590" r="5.5" fill="#e8b46c"/>
+        <path d="M478 606 H452" stroke="#8b5a47" stroke-width="4" stroke-linecap="round"/>
+        <circle class="halo" cx="452" cy="632" r="54" fill="url(#lanternHalo)"/>
+        <path d="M452 606 V615" stroke="#6d4f5c" stroke-width="2"/>
+        <rect class="flame" x="442" y="619" width="20" height="27" rx="7" fill="url(#paper)" filter="url(#glow)"/>
+        <rect x="440" y="614" width="24" height="7" rx="3.5" fill="#c65e6a"/>
+        <rect x="440" y="644" width="24" height="5" rx="2.5" fill="#c65e6a"/>
+
+        <!-- spirit cat in a scarf -->
+        <g class="breath">
+          <circle cx="520" cy="740" r="40" fill="url(#warmHalo)" opacity=".5"/>
+          <path class="tailwag" d="M544 756 C562 752 568 738 560 726" stroke="#f6ecf4" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <path d="M499 724 C497 710 500 700 506 702 C511 704 514 712 515 718 Z" fill="#fff8f2"/>
+          <path d="M541 724 C543 710 540 700 534 702 C529 704 526 712 525 718 Z" fill="#fff8f2"/>
+          <path d="M503 718 C503 712 505 708 507 709 C509 711 510 714 510 717 Z" fill="#f6b3bd"/>
+          <path d="M537 718 C537 712 535 708 533 709 C531 711 530 714 530 717 Z" fill="#f6b3bd"/>
+          <ellipse cx="520" cy="740" rx="26" ry="25" fill="url(#fur)"/>
+          <ellipse cx="532" cy="750" rx="14" ry="11" fill="#d9c6e6" opacity=".45"/>
+          <path d="M507 735 Q511 731 515 735 M525 735 Q529 731 533 735" stroke="#6b587c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M517 741 Q520 744 523 741" stroke="#6b587c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <ellipse cx="505" cy="742" rx="4.5" ry="3" fill="#f59fae" opacity=".75"/>
+          <ellipse cx="535" cy="742" rx="4.5" ry="3" fill="#f59fae" opacity=".75"/>
+          <path d="M496 750 Q520 760 544 750 L544 757 Q520 767 496 757 Z" fill="#d95f6f"/>
+          <path d="M528 757 L538 774 Q534 777 530 776 L523 760 Z" fill="#c9505f"/>
+          <path d="M532 769 L539 772 M529 765 L536 768" stroke="#ffe0b0" stroke-width="1.6" stroke-linecap="round"/>
+        </g>
+
+        <!-- cabin -->
+        <rect x="565" y="624" width="225" height="144" rx="10" fill="url(#cabinWall)"/>
+        <path d="M588 636 V766 M610 636 V766 M720 636 V766 M776 636 V766" stroke="#d3a47a" stroke-width="2" opacity=".55"/>
+        <rect x="752" y="552" width="18" height="44" rx="3" fill="#7a6488"/>
+        <rect x="748" y="548" width="26" height="8" rx="4" fill="#937ca6"/>
+        <ellipse cx="761" cy="547" rx="13" ry="4.5" fill="#fffaf6"/>
+        <circle class="puff"    cx="764" cy="534" r="6" fill="#f6e7ef"/>
+        <circle class="puff p2" cx="764" cy="534" r="7" fill="#f3e2ee"/>
+        <circle class="puff p3" cx="764" cy="534" r="5" fill="#f8ecf2"/>
+        <path d="M548 628 Q546 604 572 600 L784 600 Q810 604 808 628 Q808 636 798 636 L558 636 Q548 636 548 628 Z" fill="url(#roofRose)"/>
+        <path d="M552 606 C556 590 576 584 600 586 C630 576 660 584 690 580 C720 574 760 582 785 584 C806 586 812 600 806 610 C800 602 788 604 780 610 C770 604 752 606 744 612 C730 604 712 606 700 612 C686 604 664 606 652 612 C640 604 620 604 608 612 C596 604 576 604 568 612 C560 606 552 612 552 606 Z" fill="url(#snowCap)"/>
+
+        <!-- little round bird on the roof -->
+        <g>
+          <path d="M596 578 L586 572 L590 582 Z" fill="#e9d8ee"/>
+          <ellipse cx="606" cy="577" rx="15" ry="13" fill="url(#fur)"/>
+          <ellipse cx="602" cy="580" rx="8" ry="6" fill="#e2d0ec"/>
+          <path d="M597 586 Q606 591 616 586 L616 589 Q606 594 597 589 Z" fill="#e88a6f"/>
+          <circle cx="612" cy="573" r="1.9" fill="#5d4b6e"/>
+          <path d="M619 575 L625 577 L619 579 Z" fill="#f2b36b"/>
+          <ellipse cx="614" cy="579" rx="3" ry="2" fill="#f59fae" opacity=".7"/>
+        </g>
+
+        <!-- window glow -->
+        <rect x="575" y="640" width="210" height="80" rx="30" fill="#ffd28a" opacity=".35" filter="url(#blurMid)"/>
+        <g filter="url(#glowWide)">
+          <path class="flame" d="M585 700 V668 Q585 648 612 648 Q639 648 639 668 V700 Z" fill="url(#windowGlow)"/>
+          <path class="flame l2" d="M655 700 V668 Q655 648 682 648 Q709 648 709 668 V700 Z" fill="url(#windowGlow)"/>
+        </g>
+        <path d="M585 700 V668 Q585 648 612 648 Q639 648 639 668 V700 Z M655 700 V668 Q655 648 682 648 Q709 648 709 668 V700 Z" fill="none" stroke="#a8674e" stroke-width="4"/>
+        <path d="M612 650 V700 M587 676 H637 M682 650 V700 M657 676 H707" stroke="#c48a5e" stroke-width="3"/>
+        <rect x="580" y="699" width="64" height="7" rx="3.5" fill="#b9775a"/>
+        <rect x="650" y="699" width="64" height="7" rx="3.5" fill="#b9775a"/>
+        <rect x="603" y="686" width="6" height="12" rx="2" fill="#fff4dc"/>
+        <ellipse class="flame" cx="606" cy="683" rx="2.6" ry="4" fill="#ff9f5a"/>
+        <!-- door -->
+        <path d="M728 768 V682 Q728 660 750 660 Q772 660 772 682 V768 Z" fill="#9a5a48"/>
+        <circle cx="750" cy="684" r="8" fill="url(#windowGlow)" filter="url(#glow)"/>
+        <circle cx="750" cy="716" r="9" fill="none" stroke="#4f8a6c" stroke-width="5"/>
+        <path d="M745 724 L750 720 L755 724" stroke="#e0606e" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="747" cy="711" r="1.6" fill="#ffd27a"/><circle cx="755" cy="715" r="1.6" fill="#ff9fa8"/>
+        <circle cx="764" cy="736" r="2.4" fill="#f2c27a"/>
+
+        <!-- mast + pennant -->
+        <rect x="935" y="462" width="10" height="306" rx="5" fill="url(#woodV)"/>
+        <circle cx="940" cy="462" r="7" fill="#e8b46c"/>
+        <path class="flutter" d="M945 472 Q972 478 1004 488 Q972 494 945 504 Z" fill="#e58c94"/>
+
+        <!-- tiny decorated tree -->
+        <path d="M980 766 L983 744 L1009 744 L1012 766 Z" fill="#b0694c"/>
+        <rect x="981" y="750" width="30" height="4" rx="2" fill="#e8b46c"/>
+        <path d="M951 746 C966 730 981 714 996 696 C1011 714 1026 730 1041 746 C1024 755 968 755 951 746 Z" fill="url(#treeFill)"/>
+        <path d="M959 718 C971 704 984 692 996 674 C1008 692 1021 704 1033 718 C1020 725 972 725 959 718 Z" fill="url(#treeFill)"/>
+        <path d="M967 692 C977 680 988 666 996 652 C1004 666 1015 680 1025 692 C1014 698 978 698 967 692 Z" fill="url(#treeFill)"/>
+        <path d="M962 730 Q996 744 1030 728 M970 705 Q996 715 1022 703" stroke="#ffe6b0" stroke-width="2" fill="none" opacity=".8" stroke-linecap="round"/>
+        <ellipse cx="984" cy="700" rx="8" ry="3" fill="#fff8f4"/><ellipse cx="1008" cy="699" rx="7" ry="2.6" fill="#fff8f4"/>
+        <ellipse cx="990" cy="676" rx="6" ry="2.4" fill="#fff8f4"/><ellipse cx="972" cy="726" rx="6" ry="2.4" fill="#fff8f4"/>
+        <ellipse cx="1020" cy="724" rx="7" ry="2.6" fill="#fff8f4"/><ellipse cx="996" cy="658" rx="4" ry="2" fill="#fff8f4"/>
+        <g filter="url(#glow)">
+          <circle class="bulb b2" cx="970" cy="742" r="4"/>
+          <circle class="bulb b1 d2" cx="998" cy="748" r="4"/>
+          <circle class="bulb b3 d4" cx="1027" cy="741" r="4"/>
+          <circle class="bulb b1 d1" cx="978" cy="714" r="3.6"/>
+          <circle class="bulb b2 d3" cx="1015" cy="716" r="3.6"/>
+          <circle class="bulb b3 d5" cx="989" cy="689" r="3.4"/>
+          <circle class="bulb b2" cx="1006" cy="686" r="3.4"/>
+        </g>
+        <path class="flame" d="M996.0 634.0 L998.7 640.3 L1005.5 640.9 L1000.4 645.4 L1001.9 652.1 L996.0 648.6 L990.1 652.1 L991.6 645.4 L986.5 640.9 L993.3 640.3 Z" fill="#ffd56e" stroke="#ffd56e" stroke-width="2.5" stroke-linejoin="round" filter="url(#glowWide)"/>
+
+        <!-- hull -->
+        <path d="M455 742 Q470 760 490 762 L1030 762 Q1060 755 1078 730 Q1070 800 1010 838 Q960 862 880 864 L600 864 Q520 862 490 830 Q462 795 455 742 Z" fill="url(#hull)"/>
+        <g clip-path="url(#hullClip)">
+          <path d="M457 748 Q470 768 492 770 L1030 770 Q1062 762 1076 738" stroke="#f7e3c6" stroke-width="15" fill="none"/>
+          <path d="M460 784 Q478 792 500 792 L1028 792 Q1056 786 1072 768" stroke="#d66f78" stroke-width="6" fill="none"/>
+          <path d="M470 840 Q500 850 560 850 L960 850 Q1010 846 1040 822" stroke="#8a4f3e" stroke-width="2" fill="none" opacity=".45"/>
+          <path d="M466 812 Q490 824 540 826 L990 826 Q1040 820 1062 796" stroke="#8a4f3e" stroke-width="2" fill="none" opacity=".35"/>
+          <path d="M470 778 Q490 780 520 780 L1020 780" stroke="#fff3df" stroke-width="2" fill="none" opacity=".55"/>
+        </g>
+        <g>
+          <circle cx="620" cy="812" r="10" fill="#d9a07a"/><circle cx="620" cy="812" r="6.5" fill="url(#windowGlow)" filter="url(#glow)"/>
+          <circle cx="700" cy="812" r="10" fill="#d9a07a"/><circle cx="700" cy="812" r="6.5" fill="url(#windowGlow)" filter="url(#glow)"/>
+          <circle cx="780" cy="812" r="10" fill="#d9a07a"/><circle cx="780" cy="812" r="6.5" fill="url(#windowGlow)" filter="url(#glow)"/>
+          <circle cx="860" cy="812" r="10" fill="#d9a07a"/><circle cx="860" cy="812" r="6.5" fill="url(#windowGlow)" filter="url(#glow)"/>
+          <circle cx="940" cy="812" r="10" fill="#d9a07a"/><circle cx="940" cy="812" r="6.5" fill="url(#windowGlow)" filter="url(#glow)"/>
+        </g>
+        <!-- string lights -->
+        <path d="M940 470 Q990 600 1074 728 M940 470 Q715 591 482 594 M548 637 Q678 650 808 637" stroke="#5d4a63" stroke-width="1.6" fill="none" opacity=".75"/>
+        <g filter="url(#glow)">
+          <circle class="bulb b1 d0" cx="947" cy="493" r="5"/>
+          <circle class="bulb b2 d1" cx="959" cy="522" r="5"/>
+          <circle class="bulb b3 d2" cx="972" cy="550" r="5"/>
+          <circle class="bulb b4 d3" cx="985" cy="579" r="5"/>
+          <circle class="bulb b5 d4" cx="1000" cy="607" r="5"/>
+          <circle class="bulb b1 d5" cx="1015" cy="635" r="5"/>
+          <circle class="bulb b2 d0" cx="1031" cy="664" r="5"/>
+          <circle class="bulb b3 d1" cx="1048" cy="692" r="5"/>
+          <circle class="bulb b4 d2" cx="1066" cy="720" r="5"/>
+          <circle class="bulb b5 d3" cx="908" cy="491" r="5"/>
+          <circle class="bulb b1 d4" cx="878" cy="506" r="5"/>
+          <circle class="bulb b2 d5" cx="847" cy="520" r="5"/>
+          <circle class="bulb b3 d0" cx="817" cy="532" r="5"/>
+          <circle class="bulb b4 d1" cx="786" cy="544" r="5"/>
+          <circle class="bulb b5 d2" cx="755" cy="554" r="5"/>
+          <circle class="bulb b1 d3" cx="724" cy="563" r="5"/>
+          <circle class="bulb b2 d4" cx="693" cy="572" r="5"/>
+          <circle class="bulb b3 d5" cx="662" cy="579" r="5"/>
+          <circle class="bulb b4 d0" cx="631" cy="585" r="5"/>
+          <circle class="bulb b5 d1" cx="599" cy="590" r="5"/>
+          <circle class="bulb b1 d2" cx="568" cy="594" r="5"/>
+          <circle class="bulb b2 d3" cx="537" cy="597" r="5"/>
+          <circle class="bulb b3 d4" cx="505" cy="598" r="5"/>
+          <circle class="bulb b3 d0" cx="556" cy="643" r="3.6"/>
+          <circle class="bulb b4 d1" cx="580" cy="644" r="3.6"/>
+          <circle class="bulb b5 d2" cx="605" cy="645" r="3.6"/>
+          <circle class="bulb b1 d3" cx="630" cy="647" r="3.6"/>
+          <circle class="bulb b2 d4" cx="654" cy="647" r="3.6"/>
+          <circle class="bulb b3 d5" cx="678" cy="648" r="3.6"/>
+          <circle class="bulb b4 d0" cx="703" cy="647" r="3.6"/>
+          <circle class="bulb b5 d1" cx="728" cy="647" r="3.6"/>
+          <circle class="bulb b1 d2" cx="752" cy="645" r="3.6"/>
+          <circle class="bulb b2 d3" cx="776" cy="644" r="3.6"/>
+          <circle class="bulb b3 d4" cx="801" cy="642" r="3.6"/>
+        </g>
+      </g>
+
+      <path id="sparkle" d="M0 -12 C2 -3 3 -2 12 0 C3 2 2 3 0 12 C-2 3 -3 2 -12 0 C-3 -2 -2 -3 0 -12 Z"/>
+    </defs>
+
+    <!-- ===== SKY ===== -->
+    <rect width="1920" height="700" fill="url(#sky)"/>
+    <g filter="url(#blurBig)">
+      <ellipse cx="420" cy="190" rx="520" ry="90" fill="#8fa2d2" opacity=".35"/>
+      <ellipse cx="1620" cy="110" rx="420" ry="70" fill="#9fb8da" opacity=".3"/>
+      <ellipse cx="720" cy="470" rx="620" ry="60" fill="#f2b3c4" opacity=".35"/>
+      <ellipse cx="1720" cy="520" rx="420" ry="50" fill="#f9c8a8" opacity=".35"/>
+      <ellipse cx="260" cy="560" rx="380" ry="40" fill="#f7c6aa" opacity=".4"/>
+    </g>
+
+    <!-- stars -->
+    <g>
+      <circle class="star t0" cx="629" cy="79" r="3.0"/>
+      <circle class="star t1" cx="111" cy="348" r="1.3"/>
+      <circle class="star t2" cx="707" cy="41" r="2.6"/>
+      <circle class="star t3" cx="424" cy="53" r="2.2"/>
+      <circle class="star t0" cx="151" cy="54" r="2.2"/>
+      <circle class="star t1" cx="131" cy="245" r="1.6"/>
+      <circle class="star t3" cx="1855" cy="37" r="1.6"/>
+      <circle class="star t0" cx="564" cy="76" r="1.3"/>
+      <circle class="star t1" cx="1094" cy="94" r="1.3"/>
+      <circle class="star t2" cx="1050" cy="43" r="1.3"/>
+      <circle class="star t3" cx="487" cy="90" r="1.6"/>
+      <circle class="star t0" cx="174" cy="139" r="2.2"/>
+      <circle class="star t1" cx="1665" cy="311" r="1.9"/>
+      <circle class="star t2" cx="1165" cy="47" r="2.6"/>
+      <circle class="star t3" cx="806" cy="322" r="1.6"/>
+      <circle class="star t0" cx="1775" cy="188" r="3.0"/>
+      <circle class="star t2" cx="659" cy="159" r="2.2"/>
+      <circle class="star t3" cx="1269" cy="42" r="3.0"/>
+      <circle class="star t0" cx="602" cy="250" r="3.0"/>
+      <circle class="star t1" cx="1565" cy="132" r="2.2"/>
+      <circle class="star t2" cx="1688" cy="157" r="2.2"/>
+      <circle class="star t3" cx="688" cy="264" r="2.2"/>
+      <circle class="star t1" cx="1744" cy="218" r="1.6"/>
+      <circle class="star t2" cx="864" cy="239" r="1.6"/>
+      <circle class="star t3" cx="801" cy="162" r="2.2"/>
+      <circle class="star t0" cx="1821" cy="79" r="1.6"/>
+      <circle class="star t1" cx="304" cy="283" r="1.3"/>
+      <circle class="star t2" cx="932" cy="255" r="1.9"/>
+      <circle class="star t3" cx="550" cy="77" r="2.6"/>
+      <circle class="star t1" cx="122" cy="380" r="2.4"/>
+      <circle class="star t2" cx="1520" cy="176" r="2.2"/>
+      <circle class="star t3" cx="761" cy="212" r="2.2"/>
+      <circle class="star t1" cx="848" cy="62" r="2.6"/>
+      <circle class="star t2" cx="119" cy="18" r="1.6"/>
+      <circle class="star t3" cx="1174" cy="46" r="1.6"/>
+      <circle class="star t0" cx="494" cy="158" r="1.9"/>
+      <circle class="star t1" cx="911" cy="64" r="2.2"/>
+      <circle class="star t2" cx="1887" cy="205" r="2.2"/>
+      <circle class="star t0" cx="664" cy="124" r="3.0"/>
+      <circle class="star t1" cx="324" cy="27" r="2.6"/>
+      <circle class="star t3" cx="1445" cy="138" r="3.0"/>
+      <circle class="star t0" cx="1643" cy="298" r="1.9"/>
+      <circle class="star t1" cx="439" cy="236" r="2.6"/>
+      <circle class="star t3" cx="1535" cy="347" r="2.4"/>
+      <circle class="star t0" cx="1530" cy="98" r="2.2"/>
+      <circle class="star t1" cx="688" cy="30" r="1.3"/>
+      <circle class="star t2" cx="1505" cy="208" r="1.6"/>
+      <circle class="star t3" cx="861" cy="395" r="1.9"/>
+      <circle class="star t1" cx="390" cy="100" r="2.6"/>
+    </g>
+    <g fill="#fff6e2" filter="url(#glow)">
+      <use href="#sparkle" class="sparkle"    transform="translate(968 150)"/>
+      <use href="#sparkle" class="sparkle s2" transform="translate(1730 262) scale(.8)"/>
+      <use href="#sparkle" class="sparkle s3" transform="translate(300 170) scale(.7)"/>
+    </g>
+
+    <!-- moon -->
+    <circle cx="1250" cy="300" r="560" fill="url(#moonHaloBig)"/>
+    <circle cx="1250" cy="300" r="250" fill="url(#moonHaloSmall)"/>
+    <circle cx="1250" cy="300" r="172" fill="url(#moonBody)" filter="url(#soft)"/>
+    <g fill="#eecb9f" filter="url(#blurMid)" opacity=".28">
+      <ellipse cx="1200" cy="250" rx="36" ry="26"/>
+      <ellipse cx="1302" cy="334" rx="48" ry="30"/>
+      <ellipse cx="1236" cy="384" rx="22" ry="15"/>
+      <ellipse cx="1320" cy="226" rx="18" ry="14"/>
+      <ellipse cx="1160" cy="340" rx="16" ry="12"/>
+    </g>
+
+    <!-- clouds -->
+    <g class="drift-slow" filter="url(#paint)">
+      <path d="M1068 452 C1068 430 1098 418 1123 426 C1138 398 1188 392 1210 414 C1228 392 1278 388 1298 412 C1318 396 1363 398 1373 424 C1398 414 1438 420 1440 446 C1458 446 1476 456 1468 468 C1388 478 1148 478 1078 470 C1064 466 1060 458 1068 452 Z" fill="url(#cloudWarm)" opacity=".94"/>
+      <path d="M1420 392 C1418 378 1436 370 1452 376 C1464 358 1500 356 1512 372 C1528 360 1560 362 1566 380 C1588 376 1606 386 1600 400 C1540 408 1470 408 1420 400 C1414 398 1414 394 1420 392 Z" fill="url(#cloudWarm)" opacity=".8"/>
+    </g>
+    <g class="drift-slower" filter="url(#paint)">
+      <path d="M40 540 C30 522 52 508 74 514 C88 492 126 488 142 506 C160 486 204 484 220 506 C240 494 276 498 282 518 C306 512 332 522 326 540 C250 552 110 552 40 540 Z" fill="url(#cloudCool)" opacity=".85"/>
+      <path d="M720 590 C716 578 732 572 746 576 C758 562 790 562 800 576 C814 568 838 572 842 586 C820 594 760 596 720 590 Z" fill="url(#cloudWarm)" opacity=".7"/>
+      <ellipse cx="560" cy="604" rx="260" ry="7" fill="#fbd3b6" opacity=".6"/>
+      <ellipse cx="1560" cy="436" rx="180" ry="6" fill="#ffd9c6" opacity=".55"/>
+    </g>
+
+    <!-- distant snowy hills -->
+    <path d="M0 600 C80 560 160 540 240 548 C320 556 380 520 470 512 C560 504 640 548 720 560 C800 572 880 552 960 566 C1040 580 1120 600 1200 614 C1260 622 1300 632 1340 646 L1340 670 L0 670 Z" fill="url(#mtnFar)" opacity=".85" filter="url(#paint)"/>
+    <path d="M0 600 C80 560 160 540 240 548 C320 556 380 520 470 512 C560 504 640 548 720 560" stroke="#fbe9ee" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55" filter="url(#soft)"/>
+    <path d="M0 640 C60 620 140 600 220 612 C300 624 360 606 440 610 C540 616 600 636 700 642 L700 670 L0 670 Z" fill="url(#mtnNear)" opacity=".9" filter="url(#paint)"/>
+    <rect x="0" y="584" width="1920" height="80" fill="url(#haze)"/>
+
+    <!-- ===== SEA ===== -->
+    <rect x="0" y="646" width="1920" height="434" fill="url(#sea)"/>
+    <g filter="url(#blurBig)">
+      <ellipse cx="420" cy="716" rx="520" ry="26" fill="#d6a2c4" opacity=".3"/>
+      <ellipse cx="1620" cy="700" rx="320" ry="18" fill="#f6bea8" opacity=".35"/>
+      <ellipse cx="1250" cy="860" rx="110" ry="240" fill="#ffd9a0" opacity=".35"/>
+    </g>
+    <path d="M0 647 H1920" stroke="#fde6cc" stroke-width="2" opacity=".55"/>
+
+    <!-- ripples -->
+    <g class="ripples" fill="none" stroke="#f6d6e0" stroke-linecap="round" opacity=".26">
+      <path d="M1289 791 q34 -3.0 68 0" stroke-width="2.4"/>
+      <path d="M1804 979 q58 -4.3 115 0" stroke-width="3.4"/>
+      <path d="M898 718 q33 -2.5 66 0" stroke-width="1.9"/>
+      <path d="M1699 700 q19 -2.4 39 0" stroke-width="1.8"/>
+      <path d="M430 934 q54 -4.0 108 0" stroke-width="3.2"/>
+      <path d="M775 1068 q62 -4.9 124 0" stroke-width="3.9"/>
+      <path d="M177 807 q34 -3.1 69 0" stroke-width="2.5"/>
+      <path d="M738 949 q52 -4.1 104 0" stroke-width="3.3"/>
+      <path d="M1845 783 q27 -3.0 54 0" stroke-width="2.3"/>
+      <path d="M439 1037 q68 -4.7 136 0" stroke-width="3.8"/>
+      <path d="M522 696 q34 -2.4 68 0" stroke-width="1.8"/>
+      <path d="M1451 736 q36 -2.7 72 0" stroke-width="2.0"/>
+      <path d="M1298 1009 q67 -4.5 133 0" stroke-width="3.6"/>
+      <path d="M352 988 q64 -4.4 127 0" stroke-width="3.5"/>
+      <path d="M32 772 q25 -2.9 50 0" stroke-width="2.2"/>
+      <path d="M1168 768 q28 -2.9 55 0" stroke-width="2.2"/>
+      <path d="M234 770 q24 -2.9 47 0" stroke-width="2.2"/>
+      <path d="M83 916 q52 -3.9 105 0" stroke-width="3.1"/>
+      <path d="M1861 1045 q57 -4.8 113 0" stroke-width="3.8"/>
+      <path d="M1790 736 q32 -2.7 65 0" stroke-width="2.0"/>
+      <path d="M395 879 q43 -3.6 87 0" stroke-width="2.9"/>
+      <path d="M519 936 q56 -4.0 113 0" stroke-width="3.2"/>
+      <path d="M71 1068 q54 -4.9 108 0" stroke-width="3.9"/>
+      <path d="M1878 868 q44 -3.6 87 0" stroke-width="2.8"/>
+      <path d="M1706 885 q54 -3.7 109 0" stroke-width="2.9"/>
+      <path d="M413 788 q30 -3.0 59 0" stroke-width="2.3"/>
+      <path d="M1693 743 q35 -2.7 70 0" stroke-width="2.1"/>
+      <path d="M27 1003 q60 -4.5 119 0" stroke-width="3.6"/>
+      <path d="M827 1021 q50 -4.6 100 0" stroke-width="3.7"/>
+      <path d="M356 680 q20 -2.3 39 0" stroke-width="1.7"/>
+      <path d="M699 663 q19 -2.2 38 0" stroke-width="1.6"/>
+      <path d="M621 1064 q54 -4.9 108 0" stroke-width="3.9"/>
+      <path d="M161 799 q32 -3.1 64 0" stroke-width="2.4"/>
+      <path d="M1569 699 q19 -2.4 38 0" stroke-width="1.8"/>
+      <path d="M162 919 q58 -3.9 115 0" stroke-width="3.1"/>
+      <path d="M298 1010 q66 -4.5 131 0" stroke-width="3.6"/>
+      <path d="M949 956 q48 -4.2 96 0" stroke-width="3.3"/>
+      <path d="M278 914 q55 -3.9 109 0" stroke-width="3.1"/>
+      <path d="M1318 669 q29 -2.2 58 0" stroke-width="1.7"/>
+      <path d="M1836 952 q55 -4.1 110 0" stroke-width="3.3"/>
+      <path d="M80 697 q29 -2.4 57 0" stroke-width="1.8"/>
+      <path d="M36 683 q25 -2.3 50 0" stroke-width="1.7"/>
+      <path d="M135 848 q50 -3.4 100 0" stroke-width="2.7"/>
+      <path d="M177 1028 q60 -4.6 120 0" stroke-width="3.7"/>
+      <path d="M910 966 q60 -4.2 119 0" stroke-width="3.4"/>
+      <path d="M1600 1030 q66 -4.5 131 0" stroke-width="3.6"/>
+    </g>
+
+    <!-- island reflection -->
+    <g clip-path="url(#belowHorizon)" mask="url(#fadeIsl)" opacity=".32">
+      <g filter="url(#ripple)">
+        <use href="#island" transform="matrix(1 0 0 -1 0 1320)"/>
+      </g>
+    </g>
+
+    <!-- moon reflection -->
+    <g filter="url(#glintFx)" opacity=".85">
+      <rect class="glint g0" x="1186" y="652" width="71" height="2.6" rx="1.3"/>
+      <rect class="glint g1" x="1272" y="652" width="48" height="2.6" rx="1.3"/>
+      <rect class="glint g2" x="1199" y="661" width="50" height="2.7" rx="1.4"/>
+      <rect class="glint g3" x="1269" y="661" width="47" height="2.7" rx="1.4"/>
+      <rect class="glint g4" x="1212" y="671" width="94" height="2.9" rx="1.4"/>
+      <rect class="glint g0" x="1178" y="681" width="124" height="3.0" rx="1.5"/>
+      <rect class="glint g1" x="1182" y="692" width="133" height="3.1" rx="1.5"/>
+      <rect class="glint g2" x="1191" y="703" width="99" height="3.2" rx="1.6"/>
+      <rect class="glint g3" x="1202" y="714" width="100" height="3.3" rx="1.7"/>
+      <rect class="glint g4" x="1182" y="726" width="142" height="3.5" rx="1.7"/>
+      <rect class="glint g0" x="1195" y="738" width="63" height="3.6" rx="1.8"/>
+      <rect class="glint g1" x="1268" y="738" width="63" height="3.6" rx="1.8"/>
+      <rect class="glint g2" x="1177" y="750" width="80" height="3.8" rx="1.9"/>
+      <rect class="glint g3" x="1269" y="750" width="68" height="3.8" rx="1.9"/>
+      <rect class="glint g4" x="1152" y="763" width="177" height="3.9" rx="2.0"/>
+      <rect class="glint g0" x="1178" y="777" width="125" height="4.1" rx="2.0"/>
+      <rect class="glint g1" x="1157" y="791" width="174" height="4.2" rx="2.1"/>
+      <rect class="glint g2" x="1143" y="805" width="184" height="4.4" rx="2.2"/>
+      <rect class="glint g3" x="1159" y="820" width="194" height="4.5" rx="2.3"/>
+      <rect class="glint g4" x="1174" y="836" width="177" height="4.7" rx="2.4"/>
+      <rect class="glint g0" x="1157" y="852" width="160" height="4.9" rx="2.5"/>
+      <rect class="glint g1" x="1156" y="869" width="211" height="5.1" rx="2.5"/>
+      <rect class="glint g2" x="1130" y="886" width="100" height="5.3" rx="2.6"/>
+      <rect class="glint g3" x="1242" y="886" width="100" height="5.3" rx="2.6"/>
+      <rect class="glint g4" x="1170" y="904" width="176" height="5.5" rx="2.8"/>
+      <rect class="glint g0" x="1158" y="923" width="208" height="5.7" rx="2.9"/>
+      <rect class="glint g1" x="1141" y="942" width="70" height="5.9" rx="3.0"/>
+      <rect class="glint g2" x="1227" y="942" width="103" height="5.9" rx="3.0"/>
+      <rect class="glint g3" x="1171" y="962" width="81" height="6.2" rx="3.1"/>
+      <rect class="glint g4" x="1276" y="962" width="91" height="6.2" rx="3.1"/>
+      <rect class="glint g0" x="1116" y="983" width="108" height="6.4" rx="3.2"/>
+      <rect class="glint g1" x="1245" y="983" width="110" height="6.4" rx="3.2"/>
+      <rect class="glint g2" x="1116" y="1004" width="241" height="6.6" rx="3.3"/>
+      <rect class="glint g3" x="1137" y="1026" width="272" height="6.9" rx="3.4"/>
+      <rect class="glint g4" x="1093" y="1049" width="282" height="7.2" rx="3.6"/>
+      <!-- cottage & dock light on the water -->
+      <rect class="glint g2" x="1538" y="684" width="24" height="3" rx="1.5"/>
+      <rect class="glint g4" x="1620" y="690" width="26" height="3" rx="1.5"/>
+      <rect class="glint g1" x="1546" y="702" width="16" height="3" rx="1.5"/>
+      <rect class="glint g3" x="1626" y="708" width="18" height="3" rx="1.5"/>
+      <rect class="glint g0" x="1324" y="684" width="26" height="3" rx="1.5"/>
+      <rect class="glint g2" x="1330" y="700" width="16" height="3" rx="1.5"/>
+      <rect class="glint g4" x="1440" y="676" width="18" height="2.6" rx="1.3"/>
+    </g>
+
+    <!-- the island -->
+    <use href="#island"/>
+
+    <!-- boat reflection -->
+    <g clip-path="url(#belowWater)" mask="url(#fadeBoat)" opacity=".42">
+      <g class="bob-ref">
+        <g filter="url(#ripple)">
+          <use href="#boatArt" transform="matrix(1 0 0 -1 0 1686)"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- wake -->
+    <g fill="none" stroke="#fbe6e4" stroke-linecap="round" opacity=".75" filter="url(#soft)">
+      <path d="M500 848 C430 852 360 850 270 860" stroke-width="4" opacity=".5"/>
+      <path d="M520 858 C440 872 340 882 210 896" stroke-width="3" opacity=".32"/>
+      <path d="M560 866 C480 890 380 910 260 932" stroke-width="2.4" opacity=".2"/>
+      <path d="M1006 846 C1040 848 1076 856 1110 866" stroke-width="3.4" opacity=".45"/>
+      <path d="M990 856 C1030 864 1070 878 1100 892" stroke-width="2.4" opacity=".28"/>
+    </g>
+
+    <!-- the ferry -->
+    <g clip-path="url(#aboveWater)">
+      <g class="bob"><use href="#boatArt"/></g>
+    </g>
+    <path d="M500 845 C540 840 580 848 630 844 C700 838 760 848 840 843 C920 838 970 848 1012 844" stroke="#ffeadf" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>
+
+    <!-- spirit wisps -->
+    <g fill="#fff3c8" filter="url(#glowWide)">
+      <circle class="wisp"    cx="1180" cy="610" r="3.6"/>
+      <circle class="wisp w2" cx="1420" cy="560" r="3"/>
+      <circle class="wisp w3" cx="330"  cy="720" r="3.4"/>
+      <circle class="wisp w4" cx="1090" cy="540" r="2.8"/>
+      <circle class="wisp w2" cx="1680" cy="760" r="3.2"/>
+      <circle class="wisp w3" cx="580"  cy="690" r="2.6"/>
+      <circle class="wisp"    cx="210"  cy="640" r="2.8"/>
+    </g>
+
+    <!-- floating lanterns -->
+    <g transform="translate(180 880) scale(1.25)"><g class="float"><use href="#floater"/></g></g>
+    <g transform="translate(1480 872) scale(.9)"><g class="float f2"><use href="#floater"/></g></g>
+    <g transform="translate(1700 950) scale(1.35)"><g class="float f3"><use href="#floater"/></g></g>
+    <g transform="translate(860 975) scale(1.05)"><g class="float f4"><use href="#floater"/></g></g>
+
+    <!-- vignette -->
+    <rect width="1920" height="1080" fill="url(#vignette)"/>
+  </svg>
+
+  <div class="snow far"  aria-hidden="true"></div>
+  <div class="snow mid"  aria-hidden="true"></div>
+  <div class="snow near" aria-hidden="true"></div>
+
+  <section class="copy">
+    <h1>Sailing home <span>for Christmas</span></h1>
+    <p>Lanterns lit, cocoa warm, and a little window waiting across the water.</p>
+  </section>
+
+  <svg class="grain" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <filter id="fineGrain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <filter id="mottleGrain"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="3" seed="9"/><feColorMatrix type="saturate" values="0"/></filter>
+    <rect class="fine" width="1920" height="1080" filter="url(#fineGrain)"/>
+    <rect class="mottle" width="1920" height="1080" filter="url(#mottleGrain)"/>
+  </svg>
+</main>
+</body>
+</html>

@@ -1,38 +1,22 @@
-# Blinder Concept Page Brief
+# Christmas Concept Page Brief
 
-> Purpose: one design concept page for Blinder: a mood and a look, not the product.
+> Purpose: one design concept page per style: a mood and a look, nothing else.
 
 ## Overview
 
-Blinder is AI that works for you without knowing who you are. Before any AI sees a letter, the child's name and town are swapped for tokens. The AI does its work on `Child_7` from `City_2`; the gift still arrives for **Tomáš** in **Brno**.
-
-Design **one page**: a single static HTML file, 1920×1080, no scrolling, shown fullscreen. It is a concept, not a dashboard: no data tables, no logs, no metrics, no controls. Lots of air. A viewer should feel the story in five seconds.
-
-The one idea the page must land: **the AI only knew `Child_7`; Tomáš got his bike.**
+Design **one page** as a single static HTML file, 1920×1080, no scrolling, shown fullscreen. It is a visual concept of a Christmas website, not a product: no product data, no names, no towns, no tokens, no dashboards, tables, logs, metrics or controls. The illustration is the page. Lots of air.
 
 ## Page Content
 
-Only this, nothing more:
+Only this:
 
-1. **Title:** "Blinder" and the line "AI that works for you without knowing who you are."
-2. **Scene:** one original Christmas illustration (inline SVG and CSS) that carries the mood of the chosen style.
-3. **The letter, seen twice:**
-   - What the AI saw: "Dear Santa, I'm `Child_7` from `City_2`. I'd love a red bike."
-   - What really happened: "A red bike is under **Tomáš**'s tree in **Brno**."
-4. **Caption:** "The AI only knew `Child_7`."
+1. **Scene:** one original Christmas illustration in the chosen style, filling the page (inline SVG and CSS).
+2. **Headline:** one short seasonal line set in the style's lettering, for example "Santa's Control Room".
+3. **Subline:** one short line of seasonal copy.
 
 ## Design System
 
-Small, defined once as CSS custom properties at the top:
-
-| Element    | What it is                                                                  |
-| ---------- | --------------------------------------------------------------------------- |
-| Colours    | Background, surface, text, muted text, accent.                              |
-| Type       | Display, body. Body at least 20 px.                                         |
-| Token chip | How `Child_7` / `City_2` look. Reads as "masked" or "hidden".               |
-| Real value | How `Tomáš` / `Brno` look. Clearly different from the token chip, warm.     |
-
-Tokens are always written `Child_7`, never `[[CHILD_7]]`. Real names appear only in "What really happened".
+Small, defined once as CSS custom properties at the top: colours (background, surface, text, muted text, accent) and type (display, body, body at least 20 px).
 
 ## Style
 
@@ -40,7 +24,7 @@ Each page takes one style direction, given with the request. Directions are mood
 
 ## Deliverable
 
-One self-contained `.html` file: inline CSS and inline SVG. Up to two web-font links. No JavaScript frameworks, no images from the web, no build step.
+One self-contained `.html` file: inline CSS and inline SVG, light CSS animation allowed (falling snow, flickering light). Up to two web-font links. No JavaScript frameworks, no images from the web, no build step.
 
 ## Authors
 

@@ -24,7 +24,8 @@
     "db:migrate:status": "pnpm --filter @repo/db migrate:status",
     "db:codegen": "pnpm --filter @repo/db codegen",
     "perception:dev": "cd services/perception && uv run main.py",
-    "models": "bash scripts/models.sh"
+    "models": "bash scripts/models.sh",
+    "deploy:cloud": "bash scripts/deploy-santa-cloud.sh"
   },
   "devDependencies": {
     "eslint": "^9",

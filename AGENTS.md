@@ -4,14 +4,14 @@ AI that works for you without knowing who you are. Cursor Hackathon Prague, 9 De
 
 ## Rules that matter more than code style
 
-- **Privacy boundary.** Anything that touches raw data stays inside Santa's trust boundary. That boundary is the laptop (edge: `services/perception`, raw audio and images never leave it) plus Santa's private cloud on Better Stack Cloud, Prague (`apps/api` with the vault and executor), joined over Tailscale. In dev, `apps/api` and the vault run locally. Cloud models and Supabase see tokens only. Never route raw audio, images or real names through Supabase or a cloud API without saying so on screen.
+- **Privacy boundary.** Anything that touches raw data stays inside Santa's trust boundary. That boundary is the laptop (edge: `services/perception`, raw audio and images never leave it) plus Santa's private cloud on Better Stack Cloud, Prague (`apps/api` with the vault and executor), joined over Tailscale. In dev, `apps/api` and the vault run locally. Cloud models, logs and the shared tables see tokens only. Never route raw audio, images or real names through a cloud API without saying so on screen.
 - **Token format:** `[[TYPE_N]]` (e.g. `[[CHILD_7]]`), stable per value within a run, displayed as `Child_7`.
 - **Honesty.** Mock the edges (extra workshops, seeded data), keep the core real (anonymisation, agents acting on tokens, executor, several models working in parallel). Never present a script as an agent.
 - **Feature freeze at 15:30.** If it is not on the demo path, it does not exist.
 
 ## Stack
 
-Turborepo and pnpm (workspaces + catalog); Python 3.12 + uv + FastAPI in `services/perception` (local models); Supabase for shared tokenised tables and realtime; Next.js (App Router), React and Tailwind CSS 4 in `apps/web`; Postgres with Kysely in `packages/db`; shared types in `packages/contract`. TypeScript everywhere, strict.
+Turborepo and pnpm (workspaces + catalog); Python 3.12 + uv + FastAPI in `services/perception` (local models); shared tokenised tables in the same Postgres as the vault, with the control room polling `apps/api` every second (no Supabase, no realtime); Next.js (App Router), React and Tailwind CSS 4 in `apps/web`; Postgres with Kysely in `packages/db`; shared types in `packages/contract`. TypeScript everywhere, strict.
 
 ## Layout
 
