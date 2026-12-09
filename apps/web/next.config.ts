@@ -10,7 +10,29 @@ if (existsSync(rootEnv)) {
   process.loadEnvFile(rootEnv);
 }
 
+// Self-hosted showcase (santa-cloud): the browser polls this origin, and these tokens-only read
+// endpoints are forwarded to the private apps/api. Intake, reveal and delivery are never forwarded;
+// real values only come back through the server-side /api/viewer routes.
+const READ_ENDPOINTS = [
+  "/requests",
+  "/events",
+  "/tasks",
+  "/stats",
+  "/alerts",
+  "/orgs",
+  "/stock",
+  "/transfers",
+];
+const proxyApi = process.env.API_URL?.replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
+  async rewrites() {
+    if (!proxyApi || process.env.VERCEL) return [];
+    return READ_ENDPOINTS.map((source) => ({
+      source,
+      destination: `${proxyApi}${source}`,
+    }));
+  },
   // On Vercel the service root is apps/web. Trace workspace packages from the repo root.
   outputFileTracingRoot: path.join(appDir, "../.."),
   cacheComponents: true,
