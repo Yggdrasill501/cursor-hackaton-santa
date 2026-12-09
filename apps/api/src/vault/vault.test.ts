@@ -1,6 +1,7 @@
 import { db, freshDb } from "../test/db";
 import assert from "node:assert/strict";
 import { after, beforeEach, describe, it } from "node:test";
+import { jsonb } from "@repo/db";
 import { intake } from "../routes/intake";
 import { CZECH_LETTER, LIVE_LETTER, LIVE_TOKENS } from "../test/fixtures";
 import {
@@ -174,5 +175,60 @@ describe("vault", () => {
       })
       .execute();
     assert.equal(await countNamesSeen(db, request_id), 1);
+  });
+
+  it("counts leaks in requests.attrs and tasks.error too", async () => {
+    const { request_id } = await intake(LIVE_LETTER);
+    await db
+      .updateTable("requests")
+      .set({ attrs: jsonb({ wish: "a robot for Peter" }) })
+      .where("id", "=", request_id)
+      .execute();
+    assert.equal(await countNamesSeen(db, request_id), 1);
+    await db
+      .insertInto("tasks")
+      .values({
+        request_id,
+        lane: "card",
+        org_id: "card-contractor",
+        model: "grok",
+        status: "failed",
+        input: jsonb({}),
+        error: "provider error: Aino is not allowed",
+      })
+      .execute();
+    assert.equal(await countNamesSeen(db, request_id), 2);
+  });
+
+  it("drops a free-text attr that holds a vault real value at intake", async () => {
+    for (const wish of ["a robot like Matěj's", "a robot for peter"]) {
+      await freshDb();
+      const { request_id } = await intake({
+        ...LIVE_LETTER,
+        attrs: { age_band: "6-8", wish },
+      });
+      const request = await db
+        .selectFrom("requests")
+        .select("attrs")
+        .where("id", "=", request_id)
+        .executeTakeFirstOrThrow();
+      assert.deepEqual(request.attrs, { age_band: "6-8" }, wish);
+      assert.equal(await countNamesSeen(db, request_id), 0);
+    }
+  });
+
+  it("catches a city's aliases as its real value", async () => {
+    for (const [text, token] of [
+      ["shipping to NY tonight", "[[CITY_5]]"],
+      ["the elves of N.Y.", "[[CITY_5]]"],
+      ["a sled from Brně", "[[CITY_2]]"],
+    ] as const) {
+      await assert.rejects(assertNoRealValues(db, text), (err: unknown) => {
+        assert.ok(err instanceof RealValueError);
+        assert.equal(err.token, token, text);
+        return true;
+      });
+    }
+    await assertNoRealValues(db, "many sleds for [[CITY_5]]");
   });
 });

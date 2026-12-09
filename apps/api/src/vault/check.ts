@@ -67,8 +67,9 @@ export async function assertNoRealValues(
 }
 
 /**
- * Distinct vault real values found in the request's shared rows: requests.text_with_tokens and
- * verdict_reason, tasks.input and output, events.saw_text, args and result. Should be 0.
+ * Distinct vault real values found in the request's shared rows: requests.text_with_tokens,
+ * verdict_reason and attrs, tasks.input, output and error, events.saw_text, args and result.
+ * Should be 0.
  */
 export async function countNamesSeen(
   db: Executor,
@@ -77,12 +78,12 @@ export async function countNamesSeen(
   const [request, tasks, events] = await Promise.all([
     db
       .selectFrom("requests")
-      .select(["text_with_tokens", "verdict_reason"])
+      .select(["text_with_tokens", "verdict_reason", "attrs"])
       .where("id", "=", request_id)
       .executeTakeFirst(),
     db
       .selectFrom("tasks")
-      .select(["input", "output"])
+      .select(["input", "output", "error"])
       .where("request_id", "=", request_id)
       .execute(),
     db
@@ -96,9 +97,15 @@ export async function countNamesSeen(
   const texts: string[] = [
     request.text_with_tokens,
     request.verdict_reason ?? "",
+    JSON.stringify(request.attrs),
   ];
-  for (const t of tasks)
-    texts.push(JSON.stringify(t.input), JSON.stringify(t.output));
+  for (const t of tasks) {
+    texts.push(
+      JSON.stringify(t.input),
+      JSON.stringify(t.output),
+      t.error ?? "",
+    );
+  }
   for (const e of events) {
     texts.push(
       e.saw_text ?? "",

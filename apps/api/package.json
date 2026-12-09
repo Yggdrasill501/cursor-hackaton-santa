@@ -15,6 +15,7 @@
     "@fastify/cors": "^11.1.0",
     "@repo/contract": "workspace:*",
     "@repo/db": "workspace:*",
+    "@vercel/functions": "^3.12.2",
     "fastify": "^5.12.8",
     "openai": "^7.71.0"
   },

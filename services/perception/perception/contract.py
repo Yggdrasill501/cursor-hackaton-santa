@@ -24,6 +24,10 @@ NEVER_TOKENISE: tuple[str, ...] = (
     "Rudolph",
     "elf",
     "elves",
+    # Organisation sites, not personal data: tokenising them would break the stock and route lanes.
+    "Prague",
+    "Praha",
+    "Rovaniemi",
 )
 
 CITY_ZONES: dict[str, str] = {

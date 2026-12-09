@@ -259,6 +259,50 @@ describe("tool layer", () => {
     assert.equal(await countNamesSeen(db, request_id), 0);
   });
 
+  it("rejects unknown keys and tool names holding real values without echoing them", async () => {
+    const { request_id, task_ids } = await orderedRequest();
+    const card = ctx(
+      request_id,
+      "card",
+      "card-contractor",
+      "Card contractor agent",
+      task_ids.card,
+    );
+    const badKey = await call(card, ["write_card"], "write_card", {
+      request_id,
+      text_with_tokens: "Dear [[CHILD_7]]",
+      "Peter Theil": "hi",
+    });
+    assert.deepEqual(badKey, {
+      ok: false,
+      error: 'unknown argument "[rejected]"',
+    });
+    assert.deepEqual((await events(request_id)).at(-1)?.args, {
+      request_id,
+      text_with_tokens: "Dear [[CHILD_7]]",
+      "[rejected]": "hi",
+    });
+
+    const badTool = await call(card, ["write_card"], "write_to_Peter", {});
+    assert.deepEqual(badTool, {
+      ok: false,
+      error:
+        "unknown tool; tools available to Card contractor agent: write_card",
+    });
+    const plain = await call(card, ["write_card"], "send_letter", {});
+    assert.equal(plain.ok, false);
+    const [rejected, named] = (await events(request_id)).slice(-2);
+    assert.deepEqual(
+      [rejected?.action, rejected?.args],
+      ["unknown_tool", { attempted_tool: "[rejected]" }],
+    );
+    assert.deepEqual(
+      [named?.action, named?.args],
+      ["unknown_tool", { attempted_tool: "send_letter" }],
+    );
+    assert.equal(await countNamesSeen(db, request_id), 0);
+  });
+
   it("moves stock through the Rovaniemi handoff and opens and resolves the alert once", async () => {
     const { request_id, task_ids } = await orderedRequest();
     const prague = ctx(
@@ -439,6 +483,16 @@ describe("tool layer", () => {
       ok: false,
       error:
         "unknown tokens: [[CHILD_42]]; copy tokens exactly as they appear in your brief",
+    });
+    // Known to the vault, but from other letters: a seeded child and city.
+    const foreign = await call(card, ["write_card"], "write_card", {
+      request_id,
+      text_with_tokens: "Dear [[CHILD_7]], [[CHILD_1]] in [[CITY_2]] says hi",
+    });
+    assert.deepEqual(foreign, {
+      ok: false,
+      error:
+        "tokens not in this letter: [[CHILD_1]], [[CITY_2]]; use only tokens from your brief",
     });
     const text =
       "Dear [[CHILD_7]], the elves of [[CITY_5]] built your robotic toy army. Ho ho ho!";

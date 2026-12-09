@@ -4,8 +4,10 @@ import {
   type ToolName,
   type ToolResult,
 } from "@repo/contract";
+import { db } from "@repo/db";
 import { writeEvent } from "../events";
 import { callTool, type RunContext } from "../tools";
+import { findRealValue } from "../vault";
 import type { ChatClient, ChatMessage, ChatTurn } from "./models";
 import { sawText } from "./prompts";
 
@@ -53,10 +55,17 @@ export function systemEventBase(ctx: RunContext) {
   };
 }
 
-function providerError(err: unknown): string {
-  const e = err as { status?: number; message?: string };
+/**
+ * The failure reason for a provider error, stored in tasks.error and event results. A provider
+ * can echo what it was sent; if the text holds a vault real value (or the check itself fails),
+ * only "provider error" is kept.
+ */
+async function providerError(err: unknown): Promise<string> {
+  const e = (err ?? {}) as { status?: number; message?: string };
   const message = (e.message ?? String(err)).replace(/\s+/g, " ").slice(0, 160);
-  return `provider error: ${e.status ? `${e.status} ` : ""}${message}`;
+  const reason = `provider error: ${e.status ? `${e.status} ` : ""}${message}`;
+  const leak = await findRealValue(db, reason).catch(() => "check failed");
+  return leak ? "provider error" : reason;
 }
 
 /**
@@ -99,7 +108,7 @@ export async function runAgent(opts: RunAgentOptions): Promise<RunOutcome> {
     } catch (err) {
       return {
         ok: false,
-        reason: signal.aborted ? timeout : providerError(err),
+        reason: signal.aborted ? timeout : await providerError(err),
       };
     }
     if (reply.tool_calls.length === 0) {

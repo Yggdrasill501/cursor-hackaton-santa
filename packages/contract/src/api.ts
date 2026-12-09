@@ -15,7 +15,10 @@ export interface Stats {
   request_id: number;
   /** Distinct events.org_id for the request. */
   organisations: number;
-  /** Distinct non-null events.model. */
+  /**
+   * Distinct events.model over successful agent tool calls (actor_kind "agent", ok = true), so a
+   * model whose attempt failed before any tool call (a fallback) is not counted.
+   */
   models: number;
   /** Events with actor_kind "agent", a ToolName action and ok = true. */
   actions: number;

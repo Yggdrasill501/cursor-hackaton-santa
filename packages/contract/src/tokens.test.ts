@@ -70,4 +70,11 @@ describe("tokens", () => {
     assert.equal(isNeverTokenised("JEZISEK"), true);
     assert.equal(isNeverTokenised("Tomáš"), false);
   });
+
+  it("never tokenises Santa's own sites", () => {
+    for (const site of ["Prague", "PRAHA", "rovaniemi"]) {
+      assert.equal(isNeverTokenised(site), true, site);
+    }
+    assert.equal(isNeverTokenised("Brno"), false);
+  });
 });

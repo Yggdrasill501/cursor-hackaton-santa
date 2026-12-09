@@ -3,6 +3,7 @@ import {
   normalizeValue,
   type TokenType,
 } from "@repo/contract";
+import { CITY_ALIASES } from "@repo/db";
 
 /**
  * A lowercased copy of `text` without diacritics, with a map from every code unit of the copy
@@ -61,7 +62,8 @@ export function findSpans(
 
 /**
  * What the real-value checks look for: the whole value, plus each word of 3+ letters of a
- * multi-word CHILD value ("Peter" of "Peter Theil"), so a first name alone is still caught.
+ * multi-word CHILD value ("Peter" of "Peter Theil"), so a first name alone is still caught, plus
+ * every CITY_ALIASES spelling of a CITY value ("NY" for New York, "Brně" for Brno).
  */
 export function needlesFor(
   type: TokenType | string,
@@ -70,6 +72,14 @@ export function needlesFor(
   const whole = normalizeValue(realValue);
   if (!whole) return [];
   const needles = [whole];
+  if (type === "CITY") {
+    for (const [alias, city] of Object.entries(CITY_ALIASES)) {
+      const key = normalizeValue(alias);
+      if (normalizeValue(city) === whole && key && !needles.includes(key)) {
+        needles.push(key);
+      }
+    }
+  }
   if (type === "CHILD") {
     const words = whole.split(" ");
     if (words.length > 1) {

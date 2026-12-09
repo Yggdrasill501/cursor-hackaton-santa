@@ -90,7 +90,11 @@ export function containsValue(text: string, value: string): boolean {
   return re.test(normalizeValue(text));
 }
 
-/** Names that are never tokenised, compared with normalizeValue. Perception drops these entities; the vault ignores them too. */
+/**
+ * Names that are never tokenised, compared with normalizeValue. Perception drops these entities;
+ * the vault ignores them too. Santa's own sites (Prague, Rovaniemi) are organisation names, not
+ * personal data. Mirrored in services/perception/perception/contract.py.
+ */
 export const NEVER_TOKENISE = [
   "Santa",
   "Santa Claus",
@@ -101,6 +105,9 @@ export const NEVER_TOKENISE = [
   "Rudolph",
   "elf",
   "elves",
+  "Prague",
+  "Praha",
+  "Rovaniemi",
 ] as const;
 
 const NEVER_TOKENISE_KEYS = new Set<string>(NEVER_TOKENISE.map(normalizeValue));

@@ -44,9 +44,13 @@ const HANDLERS: Handlers = {
 
 export const REJECTED = "[rejected]";
 
+/** The event action for a name that is not a tool: the attempted name goes to args only. */
+export const UNKNOWN_TOOL = "unknown_tool" satisfies EventAction;
+
 /**
- * Replaces every string that contains a vault real value with "[rejected]", so a leak never
- * lands in events.args, the log it is rejected from. Returns the first hit's path and token.
+ * Replaces every string and object key that contains a vault real value with "[rejected]", so a
+ * leak never lands in events.args, the log it is rejected from. Returns the first hit's path
+ * (built from the replaced keys) and token.
  */
 function redact(
   value: unknown,
@@ -71,8 +75,12 @@ function redact(
   }
   if (value && typeof value === "object") {
     const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value)) {
-      const r = redact(v, check, path ? `${path}.${k}` : k, hit);
+    for (const [rawKey, v] of Object.entries(value)) {
+      const keyToken = check(rawKey);
+      const k = keyToken ? REJECTED : rawKey;
+      const keyPath = path ? `${path}.${k}` : k;
+      if (keyToken) hit ??= { path: keyPath, token: keyToken };
+      const r = redact(v, check, keyPath, hit);
       out[k] = r.value;
       hit = r.hit;
     }
@@ -109,22 +117,36 @@ export async function callTool(
     check,
     "",
   );
-  const eventArgs =
+  const known = isToolName(name);
+  const eventArgs: Record<string, unknown> =
     redacted.value &&
     typeof redacted.value === "object" &&
     !Array.isArray(redacted.value)
       ? (redacted.value as Record<string, unknown>)
       : { raw: redacted.value };
-  const action = (check(name) ? REJECTED : name.slice(0, 64)) as EventAction;
+  if (!known) {
+    eventArgs.attempted_tool = check(name) ? REJECTED : name.slice(0, 64);
+  }
+  const action: EventAction = known ? name : UNKNOWN_TOOL;
+  const keyLabel = (key: string) => (check(key) ? REJECTED : key);
 
   let result: ToolResult<unknown>;
   let after: SideEvent[] = [];
   try {
-    if (!isToolName(name) || !allowed.includes(name)) {
-      throw new ToolError(`tool ${action} not available to ${ctx.agent}`);
+    if (!known) {
+      throw new ToolError(
+        `unknown tool; tools available to ${ctx.agent}: ${allowed.join(", ")}`,
+      );
+    }
+    if (!allowed.includes(name)) {
+      throw new ToolError(`tool ${name} not available to ${ctx.agent}`);
     }
     if (!parsed.ok) throw new ToolError("arguments are not valid JSON");
-    const valid = validateArgs(TOOL_DEFS[name].input_schema, parsed.value);
+    const valid = validateArgs(
+      TOOL_DEFS[name].input_schema,
+      parsed.value,
+      keyLabel,
+    );
     if (!valid.ok) throw new ToolError(valid.error);
     const input = valid.value;
     if ("request_id" in input && input.request_id !== ctx.request_id) {

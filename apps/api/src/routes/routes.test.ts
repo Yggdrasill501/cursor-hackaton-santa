@@ -74,6 +74,25 @@ describe("HTTP: intake, reveal and polling", () => {
     }
   });
 
+  it('POST /intake with a broken body says only "invalid body"', async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/intake",
+      headers: { "x-intake-key": INTAKE, "content-type": "application/json" },
+      payload: '{"text": "Dear Santa, I am Peter Theil',
+    });
+    assert.equal(res.statusCode, 400);
+    assert.deepEqual(res.json(), { error: "invalid body" });
+    const wrongType = await app.inject({
+      method: "POST",
+      url: "/intake",
+      headers: { "x-intake-key": INTAKE, "content-type": "text/x-letter" },
+      payload: "Peter Theil",
+    });
+    assert.equal(wrongType.statusCode, 415);
+    assert.deepEqual(wrongType.json(), { error: "invalid body" });
+  });
+
   it("POST /reveal returns real values only with the viewer key", async () => {
     await postIntake(LIVE_LETTER);
     const payload = { tokens: ["[[CHILD_7]]", "[[CITY_9]]"] };

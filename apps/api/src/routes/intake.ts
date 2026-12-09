@@ -1,6 +1,7 @@
 import {
   INTAKE_KEY_HEADER,
   isTokenType,
+  type EventRow,
   type IntakeEntity,
   type IntakeRequest,
   type IntakeResponse,
@@ -10,7 +11,8 @@ import { db, jsonb, zoneForCity, FALLBACK_ZONE } from "@repo/db";
 import type { FastifyInstance } from "fastify";
 import { requireKey } from "../auth";
 import { writeEvent } from "../events";
-import { anonymize, lockVault } from "../vault";
+import { shipEvent } from "../observability";
+import { anonymize, lockVault, realValueChecker } from "../vault";
 
 type Parsed = { ok: true; value: IntakeRequest } | { ok: false; error: string };
 
@@ -95,11 +97,23 @@ export function parseIntake(body: unknown): Parsed {
 
 /** Tokenises the letter and writes the request and its "Blind" events in one transaction. */
 export async function intake(body: IntakeRequest): Promise<IntakeResponse> {
-  return db.transaction().execute(async (trx) => {
+  const written: EventRow[] = [];
+  const response = await db.transaction().execute(async (trx) => {
     await lockVault(trx);
     const anon = await anonymize(trx, body.text, body.entities);
     const subject = anon.first.CHILD;
     if (!subject) throw new IntakeError("entities must include a CHILD");
+
+    // Free-text attrs are not anonymised: drop any that holds a vault real value (this letter's
+    // new ones included), so "a bike like Peter's" never lands in a shared row.
+    const check = await realValueChecker(trx);
+    const attrs: RequestAttrs = {};
+    for (const [key, value] of Object.entries(body.attrs ?? {}) as [
+      keyof RequestAttrs,
+      string | undefined,
+    ][]) {
+      if (typeof value === "string" && !check(value)) attrs[key] = value;
+    }
 
     const request = await trx
       .insertInto("requests")
@@ -110,7 +124,7 @@ export async function intake(body: IntakeRequest): Promise<IntakeResponse> {
         address_token: anon.first.ADDRESS ?? null,
         zone: anon.city_value ? zoneForCity(anon.city_value) : FALLBACK_ZONE,
         text_with_tokens: anon.text_with_tokens,
-        attrs: jsonb(body.attrs ?? {}),
+        attrs: jsonb(attrs),
         status: "received",
       })
       .returning("id")
@@ -130,7 +144,7 @@ export async function intake(body: IntakeRequest): Promise<IntakeResponse> {
       duration_ms: null,
     } as const;
     if (body.capture) {
-      await writeEvent(
+      const captured = await writeEvent(
         {
           ...base,
           action: "capture_received",
@@ -143,14 +157,17 @@ export async function intake(body: IntakeRequest): Promise<IntakeResponse> {
         },
         trx,
       );
+      written.push(captured);
       if (body.capture.raw_deleted) {
-        await writeEvent(
-          { ...base, action: "raw_deleted", args: {}, result: {} },
-          trx,
+        written.push(
+          await writeEvent(
+            { ...base, action: "raw_deleted", args: {}, result: {} },
+            trx,
+          ),
         );
       }
     }
-    await writeEvent(
+    const anonymised = await writeEvent(
       {
         ...base,
         action: "anonymised",
@@ -159,6 +176,7 @@ export async function intake(body: IntakeRequest): Promise<IntakeResponse> {
       },
       trx,
     );
+    written.push(anonymised);
 
     return {
       request_id: request.id,
@@ -166,6 +184,8 @@ export async function intake(body: IntakeRequest): Promise<IntakeResponse> {
       text_with_tokens: anon.text_with_tokens,
     };
   });
+  for (const row of written) shipEvent(row);
+  return response;
 }
 
 export class IntakeError extends Error {}

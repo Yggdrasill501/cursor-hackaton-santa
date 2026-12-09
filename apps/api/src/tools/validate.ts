@@ -7,11 +7,13 @@ export type Validated =
  * Exactly the subset JsonSchema allows: object with required and additionalProperties: false;
  * string with enum, minLength, maxLength; integer and number with minimum, maximum; boolean.
  * Numeric and boolean strings ("1", "true") are coerced, which small local models often send.
- * Errors name the field, never its value.
+ * Errors name the field, never its value. An unknown key is shown through `keyLabel`, which the
+ * tool layer uses to print "[rejected]" for a key holding a real value.
  */
 export function validateArgs(
   schema: JsonSchemaObject,
   value: unknown,
+  keyLabel: (key: string) => string = (key) => key,
 ): Validated {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return { ok: false, error: "arguments must be a JSON object" };
@@ -22,7 +24,7 @@ export function validateArgs(
 
   for (const key of Object.keys(input)) {
     if (!Object.hasOwn(props, key)) {
-      return { ok: false, error: `unknown argument "${key}"` };
+      return { ok: false, error: `unknown argument "${keyLabel(key)}"` };
     }
   }
   for (const key of schema.required) {

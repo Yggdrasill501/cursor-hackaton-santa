@@ -3,7 +3,11 @@ import { sql } from "@repo/db";
 import type { Executor } from "../events";
 import { countNamesSeen } from "../vault";
 
-/** The stat card: one query for the three counts, plus the vault's real names_seen scan. */
+/**
+ * The stat card: one query for the three counts, plus the vault's real names_seen scan. `models`
+ * counts only models that made a successful agent tool call, so after a fallback the model that
+ * failed before acting is not counted (4 -> 3).
+ */
 export async function getStats(
   db: Executor,
   request_id: number,
@@ -12,7 +16,9 @@ export async function getStats(
     .selectFrom("events")
     .select([
       sql<number>`count(DISTINCT org_id)::int`.as("organisations"),
-      sql<number>`count(DISTINCT model)::int`.as("models"),
+      sql<number>`(count(DISTINCT model) FILTER (
+        WHERE actor_kind = 'agent' AND ok
+      ))::int`.as("models"),
       sql<number>`(count(*) FILTER (
         WHERE actor_kind = 'agent' AND ok AND action IN (${sql.join(TOOL_NAMES)})
       ))::int`.as("actions"),

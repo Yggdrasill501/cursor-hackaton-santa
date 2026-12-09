@@ -40,7 +40,7 @@ Bad query parameters (non-integer, out of range) return `400 { error }`. The fou
 Stats {
   request_id,
   organisations, // COUNT(DISTINCT org_id) of the request's events, org_id not null  -> 6
-  models,        // COUNT(DISTINCT model) of the request's events, model not null     -> 4 (3 after a fallback)
+  models,        // COUNT(DISTINCT model) over successful agent tool calls only       -> 4 (3 after a fallback)
   actions,       // events with actor_kind = 'agent', action a ToolName, ok = true    -> 12
   names_seen,    // countNamesSeen(db, request_id) from the vault                       -> 0
 }

@@ -52,6 +52,18 @@ describe("validateArgs", () => {
     }
   });
 
+  it("shows unknown keys through keyLabel", () => {
+    const result = validateArgs(
+      verdict,
+      { request_id: 1, verdict: "nice", reason: "x", Peter: 1 },
+      (key) => (key === "Peter" ? "[rejected]" : key),
+    );
+    assert.deepEqual(result, {
+      ok: false,
+      error: 'unknown argument "[rejected]"',
+    });
+  });
+
   it("coerces numeric and boolean strings", () => {
     assert.deepEqual(
       validateArgs(TOOL_DEFS.record_check.input_schema, {

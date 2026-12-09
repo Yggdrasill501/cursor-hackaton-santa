@@ -13,7 +13,9 @@ import {
   scriptedClient,
   type Override,
 } from "../test/scripted-client";
+import { countNamesSeen } from "../vault";
 import { LIMITS } from "./limits";
+import type { ChatTurn } from "./models";
 import { recoverInterruptedRuns, runRequest, type RuntimeDeps } from "./runner";
 
 function deps(
@@ -161,8 +163,8 @@ describe("runner", () => {
     assert.deepEqual(events[1]?.result, {
       reason: "provider error: 503 Service Unavailable",
     });
-    // Grok was sent the brief before it failed, so it still counts (contract: distinct events.model).
-    assert.equal((await getStats(db, request_id)).models, 4);
+    // Grok failed before any tool call, so it does not count: 3 models acted.
+    assert.equal((await getStats(db, request_id)).models, 3);
   });
 
   it("falls back from Llama to Luna on a text reply, and on a timeout", async () => {
@@ -284,6 +286,80 @@ describe("runner", () => {
         { reason: "ended without set_verdict and create_order" },
       ],
     );
+  });
+
+  it("turns a crash in HQ into a normal HQ failure", async () => {
+    const { request_id } = await intake(LIVE_LETTER);
+    // A reply without tool_calls crashes inside the loop, not in the client.
+    const broken: Override = () => ({ content: "?" }) as unknown as ChatTurn;
+    await runRequest(request_id, deps({ hq: broken }).deps);
+    const request = await db
+      .selectFrom("requests")
+      .select("status")
+      .where("id", "=", request_id)
+      .executeTakeFirstOrThrow();
+    assert.equal(request.status, "failed");
+    const last = (await eventsOf(request_id)).at(-1);
+    assert.deepEqual(
+      [last?.action, last?.lane, last?.ok, last?.result],
+      ["lane_failed", "hq", false, { reason: "internal error" }],
+    );
+  });
+
+  it("fails open lanes and the request when the run throws after HQ", async () => {
+    const { request_id } = await intake(LIVE_LETTER);
+    const { deps: d } = deps(
+      {},
+      {
+        // A lane still in flight when something after HQ throws.
+        deliver: async (id) => {
+          await db
+            .updateTable("tasks")
+            .set({ status: "running" })
+            .where("request_id", "=", id)
+            .where("lane", "=", "card")
+            .execute();
+          throw new Error("boom");
+        },
+      },
+    );
+    await runRequest(request_id, d); // resolves: nothing escapes
+
+    const request = await db
+      .selectFrom("requests")
+      .select("status")
+      .where("id", "=", request_id)
+      .executeTakeFirstOrThrow();
+    assert.equal(request.status, "failed");
+    const card = (await tasksOf(request_id)).find((t) => t.lane === "card");
+    assert.deepEqual([card?.status, card?.error], ["failed", "internal error"]);
+    const events = await eventsOf(request_id);
+    const tail = events.slice(-2);
+    assert.deepEqual(
+      tail.map((e) => [e.action, e.lane, e.ok, e.result]),
+      [
+        ["deliver", null, false, { error: "deliver failed" }],
+        ["lane_failed", "card", false, { reason: "internal error" }],
+      ],
+    );
+    assert.equal(await countNamesSeen(db, request_id), 0);
+  });
+
+  it("never stores a provider error that echoes a real value", async () => {
+    const { request_id } = await intake(LIVE_LETTER);
+    const { deps: d } = deps({
+      "card:grok": () => {
+        throw Object.assign(new Error("Bad request: Dear Peter Theil"), {
+          status: 400,
+        });
+      },
+    });
+    await runRequest(request_id, d);
+    const fallback = (await eventsOf(request_id)).find(
+      (e) => e.action === "model_fallback",
+    );
+    assert.deepEqual(fallback?.result, { reason: "provider error" });
+    assert.equal(await countNamesSeen(db, request_id), 0);
   });
 
   it("fails in-flight work on restart", async () => {

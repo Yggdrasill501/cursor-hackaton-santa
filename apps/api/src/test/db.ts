@@ -14,6 +14,10 @@ process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ??
   devUrl.replace(/\/[^/?]+(\?|$)/, "/blinder_test$1");
 
+// Test rows never go to Better Stack.
+delete process.env.BETTERSTACK_SOURCE_TOKEN;
+delete process.env.BETTERSTACK_INGEST_HOST;
+
 const migrationFolder = fileURLToPath(
   new URL("../../../../packages/db/migrations", import.meta.url),
 );

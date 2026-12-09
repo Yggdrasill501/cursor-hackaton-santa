@@ -64,6 +64,14 @@ export const writeCard: Handler<"write_card"> = async ({
       `unknown tokens: ${unknown.join(", ")}; copy tokens exactly as they appear in your brief`,
     );
   }
+  // Only the letter's own tokens: a card must not mention people or places from other letters.
+  const letter = new Set(findTokens(request.text_with_tokens));
+  const extra = tokens.filter((t) => t !== subject && !letter.has(t));
+  if (extra.length > 0) {
+    throw new ToolError(
+      `tokens not in this letter: ${extra.join(", ")}; use only tokens from your brief`,
+    );
+  }
   await writeOutput(trx, id, { text_with_tokens: input.text_with_tokens });
   return { data: { task_id: id } };
 };

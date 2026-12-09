@@ -32,8 +32,18 @@ export async function buildApp(
   });
   app.setErrorHandler(async (err, request, reply) => {
     const status = (err as { statusCode?: number }).statusCode;
+    const code = (err as { code?: unknown }).code;
+    if (
+      err instanceof SyntaxError ||
+      (typeof code === "string" && code.startsWith("FST_ERR_CTP"))
+    ) {
+      // Body parse errors can quote a piece of the body (a raw letter on /intake).
+      return reply.code(status && status < 500 ? status : 400).send({
+        error: "invalid body",
+      });
+    }
     if (status && status < 500) {
-      // Fastify's own 4xx messages (bad JSON, too large) and BadQuery never quote the body.
+      // Other 4xx messages (BadQuery, not found) never quote the body.
       return reply.code(status).send({ error: (err as Error).message });
     }
     request.log.error({ route: request.routeOptions.url }, "request failed");

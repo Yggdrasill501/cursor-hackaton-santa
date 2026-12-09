@@ -275,7 +275,8 @@ export async function runLane(
       await failLane(task.id, ctxFor(), outcome.reason);
     }
   } catch (err) {
-    console.error(`[runner] ${lane} lane crashed: ${(err as Error).name}`);
+    const kind = err instanceof Error ? err.name : typeof err;
+    console.error(`[runner] ${lane} lane crashed: ${kind}`);
     await failLane(task.id, ctxFor(), "internal error").catch(() => {});
   }
 }

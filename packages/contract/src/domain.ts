@@ -153,7 +153,8 @@ export type SystemAction =
   | "alert_opened"
   | "alert_resolved";
 
-export type EventAction = ToolName | "deliver" | SystemAction;
+/** "unknown_tool": an agent called a name that is not a tool (the name is kept in args only). */
+export type EventAction = ToolName | "deliver" | "unknown_tool" | SystemAction;
 
 export interface EventRow {
   id: number;
