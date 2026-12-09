@@ -30,6 +30,7 @@ CAPTURES_DIR = Path(tempfile.gettempdir()) / "blinder-captures"
 CODE_HEADER = "x-capture-code"
 MAX_LETTER_BYTES = 10 * 1024 * 1024
 MAX_FAILED_CODES = 20
+WRONG_CODE_DELAY_S = 1.0
 JPEG_MAGIC = b"\xff\xd8\xff"
 NO_STORE = {"Cache-Control": "no-store"}
 
@@ -76,7 +77,7 @@ async def _check_code(request: Request) -> JSONResponse | None:
         state.failed_codes += 1
         if state.locked:
             log.warning("capture locked after %d wrong codes", MAX_FAILED_CODES)
-        await asyncio.sleep(1)
+        await asyncio.sleep(WRONG_CODE_DELAY_S)
         return _error(401, "bad_code")
     return None
 
@@ -189,11 +190,17 @@ async def _receive_letter(request: Request, path: Path) -> None:
         raise _UploadError(422, "letter")
 
 
+def _short(capture_id: str) -> str:
+    return f"{capture_id[:4]}…"
+
+
 async def _run_pipeline(capture: Capture) -> None:
     try:
         await pipeline.process_capture(capture)
-    except Exception:
-        log.exception("capture %s: pipeline raised", capture.id[:8])
+    except Exception as exc:  # noqa: BLE001 - message or traceback could hold letter text: type only
+        log.error(
+            "capture %s pipeline raised: %s", _short(capture.id), type(exc).__name__
+        )
     finally:
         shutil.rmtree(capture.dir, ignore_errors=True)
         state.busy = None
@@ -220,26 +227,33 @@ async def capture(request: Request, background: BackgroundTasks) -> Response:
 
     capture_id = uuid.uuid4().hex
     state.busy = capture_id  # reserved while receiving, so a double tap gets 409
-    folder = Path(tempfile.mkdtemp(prefix="blinder-capture-", dir=CAPTURES_DIR))
-    letter_path = folder / "letter.jpg"
+    folder: Path | None = None
+    handed_off = False
     try:
+        folder = Path(tempfile.mkdtemp(prefix="blinder-capture-", dir=CAPTURES_DIR))
+        letter_path = folder / "letter.jpg"
         await _receive_letter(request, letter_path)
+        item = Capture(
+            id=capture_id,
+            dir=folder,
+            letter_path=letter_path,
+            received_at=datetime.now(UTC),
+        )
+        background.add_task(_run_pipeline, item)
+        handed_off = True
     except _UploadError as exc:
-        shutil.rmtree(folder, ignore_errors=True)
-        state.busy = None
         return _error(exc.status, exc.error)
-    except Exception:
-        shutil.rmtree(folder, ignore_errors=True)
-        state.busy = None
-        log.exception("capture %s: receiving failed", capture_id[:8])
+    except Exception as exc:  # noqa: BLE001 - type only: never echo the body
+        log.error(
+            "capture %s receiving failed: %s", _short(capture_id), type(exc).__name__
+        )
         return _error(500, "upload_failed")
+    finally:
+        # Anything short of a hand-off (including a cancelled request) frees the slot and the folder.
+        if not handed_off:
+            if folder is not None:
+                shutil.rmtree(folder, ignore_errors=True)
+            state.busy = None
 
-    item = Capture(
-        id=capture_id,
-        dir=folder,
-        letter_path=letter_path,
-        received_at=datetime.now(UTC),
-    )
-    log.info("capture %s received, handed to the pipeline", capture_id[:8])
-    background.add_task(_run_pipeline, item)
+    log.info("capture %s received, handed to the pipeline", _short(capture_id))
     return JSONResponse({"capture_id": capture_id}, status_code=202, headers=NO_STORE)

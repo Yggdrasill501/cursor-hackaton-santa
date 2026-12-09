@@ -45,6 +45,8 @@ class CaptureFailed(Exception):
 
 
 def api_url() -> str:
+    # On Vercel the perception service binding injects API_URL. Do not set it
+    # in the project environment. Local runs fall back to the laptop's API.
     return os.environ.get("API_URL", "http://localhost:4000").rstrip("/")
 
 
@@ -83,9 +85,17 @@ async def _post_intake(
                 headers=headers,
                 timeout=INTAKE_TIMEOUT_S,
             )
-        except httpx.HTTPError:
+        except (httpx.ConnectError, httpx.ConnectTimeout):
+            # Never reached apps/api, so a retry cannot create a second request.
             status = "network error"
             continue
+        except httpx.TimeoutException:
+            # The request may have landed; retrying could create a duplicate letter.
+            raise CaptureFailed(
+                f"intake failed: timeout after {INTAKE_TIMEOUT_S:.0f} s"
+            ) from None
+        except httpx.HTTPError:
+            raise CaptureFailed("intake failed: network error") from None
         if res.status_code >= 500:
             status = str(res.status_code)
             continue

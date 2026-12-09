@@ -10,6 +10,7 @@ from typing import Any, Protocol
 from perception.contract import (
     CITY_ALIASES,
     CITY_ZONES,
+    NEVER_TOKENISE,
     IntakeEntity,
     is_never_tokenised,
     normalize_value,
@@ -39,6 +40,20 @@ STREET_RE = re.compile(
 # "<words> <house number>, " directly before a known city; the words are trimmed to capitalised ones.
 _NUMBERED_BEFORE_CITY = re.compile(r"((?:[^\W\d_]+\s+){1,4})(\d{1,4}[a-zA-Z]?)\s*,\s*$")
 _CITY_KEYS: tuple[str, ...] = (*CITY_ZONES, *CITY_ALIASES)
+_WORD = re.compile(r"[^\W_]+")
+# GLiNER often widens a person span over the greeting or sign-off ("Dear Santa", "Love, Peter").
+SALUTATIONS = ("Dear", "Love", "From", "Yours", "Hi", "Hello")
+# Phrases trimmed from the edges of a CHILD span, as normalised word tuples, longest first.
+_EDGE_PHRASES: tuple[tuple[str, ...], ...] = tuple(
+    sorted(
+        {
+            tuple(_WORD.findall(normalize_value(p)))
+            for p in (*SALUTATIONS, *NEVER_TOKENISE)
+        },
+        key=len,
+        reverse=True,
+    )
+)
 
 # Tie-break when two spans have the same length: regex ADDRESS, then EMAIL, PHONE, CITY, CHILD.
 _RANK = {"ADDRESS": 1, "EMAIL": 2, "PHONE": 3, "CITY": 4, "CHILD": 5}
@@ -74,7 +89,12 @@ def load_model() -> None:
     global _model
     from gliner import GLiNER
 
-    _model = GLiNER.from_pretrained(MODEL_NAME)
+    model = GLiNER.from_pretrained(MODEL_NAME)
+    # The first predict is slow (lazy init); pay for it here, not on the first capture.
+    model.predict_entities(
+        "Dear Santa, my name is Anna.", list(LABEL_TYPES), threshold=THRESHOLD
+    )
+    _model = model
 
 
 def _fold(text: str) -> tuple[str, list[int]]:
@@ -114,6 +134,45 @@ def _trim(text: str, start: int, end: int) -> tuple[int, int]:
     return start, end
 
 
+def _edge_phrase(words: list[str], at_start: bool) -> int:
+    """Length of the longest edge phrase at the start (or end) of `words`, or 0."""
+    for phrase in _EDGE_PHRASES:
+        n = len(phrase)
+        if n and n <= len(words):
+            edge = words[:n] if at_start else words[len(words) - n :]
+            if tuple(edge) == phrase:
+                return n
+    return 0
+
+
+def _trim_child(text: str, start: int, end: int) -> tuple[int, int] | None:
+    """Cut greetings, sign-offs and NEVER_TOKENISE words off the edges of a CHILD span.
+
+    None if nothing name-like is left: empty, a never-tokenised value, or no word with a capital.
+    """
+    words = [m.span() for m in _WORD.finditer(text, start, end)]  # absolute indices
+    keys = [normalize_value(text[s:e]) for s, e in words]
+    lo, hi = 0, len(words)
+    while lo < hi:
+        cut = _edge_phrase(keys[lo:hi], at_start=True)
+        if not cut:
+            break
+        lo += cut
+    while lo < hi:
+        cut = _edge_phrase(keys[lo:hi], at_start=False)
+        if not cut:
+            break
+        hi -= cut
+    if lo >= hi:
+        return None
+    new_start, new_end = words[lo][0], words[hi - 1][1]
+    if is_never_tokenised(text[new_start:new_end]):
+        return None
+    if not any(text[s].isupper() for s, _ in words[lo:hi]):
+        return None  # "anti-christ": a name is written with a capital
+    return new_start, new_end
+
+
 def _model_spans(text: str, model: Detector) -> list[Span]:
     spans = []
     for e in model.predict_entities(text, list(LABEL_TYPES), threshold=THRESHOLD):
@@ -121,6 +180,11 @@ def _model_spans(text: str, model: Detector) -> list[Span]:
         if kind is None:
             continue
         start, end = _trim(text, int(e["start"]), int(e["end"]))
+        if kind == "CHILD" and end > start:
+            trimmed = _trim_child(text, start, end)
+            if trimmed is None:
+                continue
+            start, end = trimmed
         if end > start:
             spans.append(Span(start, end, kind, "model"))
     return spans

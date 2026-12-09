@@ -6,15 +6,22 @@ The photo goes to OLLAMA_HOST and nowhere else. Errors carry a fixed reason, nev
 import base64
 import io
 import json
+import logging
 import os
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
 import httpx
 from PIL import Image, ImageOps
 
+log = logging.getLogger("perception.vision")
+
 MODEL = "qwen2.5vl:7b"
 TIMEOUT_S = 90.0
+WARM_UP_TIMEOUT_S = 120.0
+KEEP_ALIVE = "1h"  # keep Qwen in memory between captures
+OPTIONS = {"temperature": 0, "num_ctx": 4096}
 MAX_EDGE = 1280
 JPEG_QUALITY = 85
 
@@ -47,7 +54,11 @@ class Reading:
 
 
 def ollama_host() -> str:
-    return os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+    """OLLAMA_HOST as a base URL. Ollama's own CLI accepts "host:port", so add http:// if it is missing."""
+    host = os.environ.get("OLLAMA_HOST", "").strip() or "http://localhost:11434"
+    if "://" not in host:
+        host = f"http://{host}"
+    return host.rstrip("/")
 
 
 def prepare_image(path: Path) -> bytes:
@@ -68,7 +79,8 @@ async def read_letter(jpeg: bytes, client: httpx.AsyncClient) -> Reading:
         "model": MODEL,
         "stream": False,
         "format": SCHEMA,
-        "options": {"temperature": 0},
+        "keep_alive": KEEP_ALIVE,
+        "options": dict(OPTIONS),
         "messages": [
             {
                 "role": "user",
@@ -102,3 +114,32 @@ async def read_letter(jpeg: bytes, client: httpx.AsyncClient) -> Reading:
     if not letter_text:
         raise VisionError("vision returned no letter")
     return Reading(letter_text=letter_text, wish=" ".join(wish.split()))
+
+
+async def warm_up(client: httpx.AsyncClient | None = None) -> None:
+    """Load Qwen on Ollama with a tiny text-only chat, so the first capture doesn't pay for it. Never raises."""
+    body = {
+        "model": MODEL,
+        "stream": False,
+        "keep_alive": KEEP_ALIVE,
+        "options": {**OPTIONS, "num_predict": 1},
+        "messages": [{"role": "user", "content": "Hi"}],
+    }
+    started = time.monotonic()
+    try:
+        if client is not None:
+            res = await client.post(
+                f"{ollama_host()}/api/chat", json=body, timeout=WARM_UP_TIMEOUT_S
+            )
+        else:
+            async with httpx.AsyncClient() as own:
+                res = await own.post(
+                    f"{ollama_host()}/api/chat", json=body, timeout=WARM_UP_TIMEOUT_S
+                )
+    except Exception as exc:  # noqa: BLE001 - a warm-up failure must not stop startup
+        log.warning("qwen warm-up failed: %s", type(exc).__name__)
+        return
+    if res.status_code != 200:
+        log.warning("qwen warm-up failed: HTTP %d", res.status_code)
+        return
+    log.info("qwen warmed up in %.1f s", time.monotonic() - started)

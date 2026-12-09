@@ -49,7 +49,13 @@ class Fake:
     """Stands in for Ollama and apps/api."""
 
     def __init__(
-        self, capture: Capture, *, qwen=None, intake_status=200, ollama_down=False
+        self,
+        capture: Capture,
+        *,
+        qwen=None,
+        intake_status=200,
+        ollama_down=False,
+        intake_error=None,
     ):
         self.capture = capture
         self.qwen = (
@@ -61,6 +67,7 @@ class Fake:
             list(intake_status) if isinstance(intake_status, list) else [intake_status]
         )
         self.ollama_down = ollama_down
+        self.intake_error = intake_error
         self.intakes: list[dict] = []
         self.photo_existed_at_intake: list[bool] = []
         self.images_sent = 0
@@ -78,6 +85,8 @@ class Fake:
         assert request.headers["x-intake-key"] == "s3cret"
         self.photo_existed_at_intake.append(self.capture.letter_path.exists())
         self.intakes.append(json.loads(request.content))
+        if self.intake_error is not None:
+            raise self.intake_error("intake down", request=request)
         status = (
             self.intake_status.pop(0)
             if len(self.intake_status) > 1
@@ -191,3 +200,18 @@ def test_intake_5xx_is_retried_twice(capture, caplog):
     fake.run()
     assert len(fake.intakes) == 3
     assert "failed: intake failed: 503" in caplog.text
+
+
+def test_intake_connect_error_is_retried(capture, caplog):
+    fake = Fake(capture, intake_error=httpx.ConnectError)
+    fake.run()
+    assert len(fake.intakes) == 3
+    assert "capture 3f2a… failed: intake failed: network error, rescan" in caplog.text
+
+
+def test_intake_read_timeout_is_not_retried(capture, caplog):
+    """The request may already have landed; a retry could create a second letter."""
+    fake = Fake(capture, intake_error=httpx.ReadTimeout)
+    fake.run()
+    assert len(fake.intakes) == 1
+    assert "failed: intake failed: timeout after 10 s" in caplog.text

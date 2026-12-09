@@ -82,3 +82,35 @@ def test_email_and_phone():
 def test_whole_words_only():
     assert occurrences("Sunny days in NY", "NY") == [(14, 16)]
     assert occurrences("Petra and Peter", "Pete") == []
+
+
+def test_wide_greeting_and_sign_off_spans_are_trimmed():
+    """GLiNER widens person spans over "Dear Santa" and "Love, Peter"; the subject stays Peter Theil."""
+    found = detect(
+        PROP_LETTER,
+        StubGliner(
+            ("Dear Santa", "person"),
+            ("Peter Theil", "person"),
+            ("Love, Peter", "person"),
+        ),
+    )
+    assert triples(found) == [
+        ("Peter Theil", "CHILD", 22, 33),
+        ("west st.", "ADDRESS", 160, 168),
+        ("NY", "CITY", 169, 171),
+        ("Peter", "CHILD", 178, 183),
+    ]
+
+
+def test_greeting_glued_to_the_name_is_trimmed():
+    text = "Dear Santa Claus, love Anna"
+    found = detect(text, StubGliner(("Santa Claus, love Anna", "person")))
+    assert triples(found) == [("Anna", "CHILD", 23, 27)]
+
+
+def test_lowercase_person_span_is_dropped():
+    found = detect(PROP_LETTER, StubGliner(("anti-christ", "person")))
+    assert [(e.text, e.type) for e in found] == [
+        ("west st.", "ADDRESS"),
+        ("NY", "CITY"),
+    ]

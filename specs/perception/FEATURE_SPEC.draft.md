@@ -69,7 +69,7 @@ Perception has no routes and no callers other than capture's background task. Ac
    - transcribe the letter exactly as written, keeping the original spelling and turning line breaks into spaces;
    - leave out words that are crossed out or scribbled over (the prop letter has one under the address line);
    - give `wish` as the gift asked for in at most 4 words, or `""`.
-   Qwen keeps the line breaks anyway (B1 spike), so the code collapses all whitespace in `letter_text` to single spaces before step 4. It also writes "7 years" with a space, which shifts the later offsets by one compared with the fixture.
+     Qwen keeps the line breaks anyway (B1 spike), so the code collapses all whitespace in `letter_text` to single spaces before step 4. It also writes "7 years" with a space, which shifts the later offsets by one compared with the fixture.
 3. **Drop the photo.** In a `finally` around steps 1–2, delete `letter_path` (`unlink(missing_ok=True)`) and drop the in-memory buffers, whether the read succeeded or not. From here on, `raw_deleted = true`. Capture's `finally` still deletes the whole folder as the backstop.
 4. **Detect entities** in `letter_text` (see "Entity detection").
 5. **Attributes** (see "Attributes"):
