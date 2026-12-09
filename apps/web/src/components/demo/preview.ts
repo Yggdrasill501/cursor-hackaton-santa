@@ -192,7 +192,6 @@ export function previewView(step: number): DemoView {
           card_text:
             "Dear Tomáš, the elves in Brno told me you shared your Lego with Anička. A red bike is waiting for you. Santa",
           place: "Vánoční 24, Brno",
-          reply_text: "Ho ho ho, Tomáš! Your red bike is on its way.",
         }
       : null,
     subjectName: delivered ? "Tomáš" : null,

@@ -33,15 +33,15 @@ If it runs long, cut "everyone has them" from the 2026 line.
 
 One letter starts a blind supply chain across six organisations. The work runs in four parallel lanes on four models, so "any model" shows up without a separate model switch.
 
-| #   | Beat                | What happens                                                                                                                                                                                                                       | Control room shows                                                                                                                  |
-| --- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| 0   | **Drone**           | The phone (the elf-drone) records a short audio clip of the kid and one frame of the letter, then uploads both to the laptop.                                                                                                      | "Drone capture received"                                                                                                            |
-| 1   | **Blind**           | Local Whisper, Qwen2.5-VL and the anonymiser turn "Tomáš, Brno, I shared my Lego with my sister" into `Child_7`, `City_2`, `shared toys with Child_8`. The town is generalised to delivery zone `CZ-South`. Raw files are deleted. | Raw → tokens animation, "raw data deleted" tick                                                                                     |
-| 2   | **Naughty or nice** | The Santa HQ agent (GPT-6.2 Sol) judges the tokenised transcript: `Child_7` shared toys, so **NICE**. It creates the order: red bike, ages 6–8.                                                                                    | Verdict with reasoning, tokens only                                                                                                 |
-| 3   | **Four lanes**      | Four organisations work in parallel (table below).                                                                                                                                                                                 | The organisation graph lights up; the alert "Workshop Prague is out of red bikes" fires and resolves                                |
-| 4   | **Grok screen**     | The contractor's card goes through the executor.                                                                                                                                                                                   | Split view: "What Grok saw" vs "What's under the tree"                                                                              |
-| 5   | **Last mile**       | The executor (plain code, no model) detokenises: the card prints with "Tomáš", the stock moves, and the route's last hop resolves to the real address.                                                                             | Event row "Executor, no model"                                                                                                      |
-| 6   | **Under the tree**  | The gift appears under a Christmas tree. Santa's logged-in view shows the tag "Tomáš: red bike"; the AI side only ever saw `Child_7`. Santa says "Ho ho ho, Tomáš…" through local text-to-speech.                                  | Tree view + stat card: **6 organisations · 4 models · 12 actions · 0 names seen**. Label: **Workers: swappable. Data: never seen.** |
+| #   | Beat                | What happens                                                                                                                                                                                                                                                 | Control room shows                                                                                                                  |
+| --- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 0   | **Drone**           | The phone (the elf-drone) photographs the letter and uploads it to the laptop. Scan it during the opening lines: reading takes 30–60 s.                                                                                                                      | "Drone capture received"                                                                                                            |
+| 1   | **Blind**           | Qwen2.5-VL (on `santa-models`, inside Santa's walls) and the anonymiser turn "Tomáš, Brno, I shared my Lego with my sister" into `Child_7`, `City_2`, `shared toys with Child_8`. The town is generalised to delivery zone `CZ-South`. The photo is deleted. | Raw → tokens animation, "raw data deleted" tick                                                                                     |
+| 2   | **Naughty or nice** | The Santa HQ agent (GPT-6.2 Sol) judges the tokenised transcript: `Child_7` shared toys, so **NICE**. It creates the order: red bike, ages 6–8.                                                                                                              | Verdict with reasoning, tokens only                                                                                                 |
+| 3   | **Four lanes**      | Four organisations work in parallel (table below).                                                                                                                                                                                                           | The organisation graph lights up; the alert "Workshop Prague is out of red bikes" fires and resolves                                |
+| 4   | **Grok screen**     | The contractor's card goes through the executor.                                                                                                                                                                                                             | Split view: "What Grok saw" vs "What's under the tree"                                                                              |
+| 5   | **Last mile**       | The executor (plain code, no model) detokenises: the card prints with "Tomáš", the stock moves, and the route's last hop resolves to the real address.                                                                                                       | Event row "Executor, no model"                                                                                                      |
+| 6   | **Under the tree**  | The gift appears under a Christmas tree. Santa's logged-in view shows the tag "Tomáš: red bike"; the AI side only ever saw `Child_7`.                                                                                                                        | Tree view + stat card: **6 organisations · 4 models · 12 actions · 0 names seen**. Label: **Workers: swappable. Data: never seen.** |
 
 ### The four lanes
 
@@ -62,7 +62,7 @@ One letter starts a blind supply chain across six organisations. The work runs i
 
 ### What's real and what's simulated
 
-- **Real:** perception and anonymisation, the vault, every agent decision and tool call on tokens, the Grok card, the executor, and Santa's voice.
+- **Real:** perception and anonymisation, the vault, every agent decision and tool call on tokens, the Grok card and the executor.
 - **Simulated:** stock levels (seeded), the route map, and the physical delivery.
 
 ---
@@ -137,7 +137,7 @@ Trust-boundary slide (shown during the CLINIC line). In the demo, "your walls" i
 
 Rule: **anything touching raw data stays inside Santa's trust boundary; anything that only sees tokens can run anywhere.** The boundary has two parts, joined over Tailscale:
 
-- **Edge (laptop):** capture, perception, local models, control room, Santa's voice. Raw audio and images never leave it.
+- **Edge (laptop):** capture, perception (GLiNER + regex), control room. The letter photo goes only to `santa-models`, inside Santa's walls.
 - **Santa's cloud (Better Stack Cloud, Prague):** `apps/api` (vault, agent tools, agent runner, executor) and the vault Postgres. Real names live here.
 
 In dev everything runs on the laptop. Deploying to Santa's cloud is a change of `API_URL` and `DATABASE_URL`, so the local setup stays as the fallback.
@@ -150,15 +150,14 @@ sequenceDiagram
   participant AG as Agents (GPT-6.2 Sol, GPT-6 Luna, Grok, Llama)
   participant CR as Control room (laptop, projector)
 
-  P->>PR: audio clip + one letter frame (Tailscale Funnel, shared secret)
-  PR->>PR: Whisper transcribes, Qwen2.5-VL reads the letter, GLiNER + regex find entities
+  P->>PR: one letter photo (Tailscale Funnel, drone code)
+  PR->>PR: Qwen2.5-VL on santa-models reads the letter, GLiNER + regex find entities, photo deleted
   PR->>API: detected entities + text (Tailscale)
   API->>API: vault stores Tomáš → CHILD_7, Brno → CITY_2
   API->>API: shared tables get the tokenised request (CHILD_7, age 6-8, red bike, zone CZ-South)
   AG->>API: tool calls with tokens (verdict, stock, card, route, ledger)
   API->>API: events rows, task outputs, transfers
   API->>API: executor detokenises card, address, reply
-  API->>CR: real reply text (Tailscale) → laptop speaks it with local TTS
   CR->>API: polls graph, alert, event log every second (tokens only)
   CR->>API: reveal(token) for the real-value column and tree tag (Tailscale)
 ```
@@ -167,7 +166,7 @@ sequenceDiagram
 
 | Layer         | Hackathon version                                                                                                                                                                                         | Runs           |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| Capture       | Static page served by the perception service, opened on the phone through Tailscale Funnel. Push-to-record audio (MediaRecorder) + "Scan letter" grabs one frame.                                         | Phone          |
+| Capture       | Static page served by the perception service, opened on the phone through Tailscale Funnel. "Scan letter" grabs one frame from the live viewfinder. No audio.                                             | Phone          |
 | Perception    | FastAPI in `services/perception`: faster-whisper large-v3-turbo, Qwen2.5-VL 7B via Ollama, GLiNER `urchade/gliner_multi_pii-v1` + regex. Models load once at startup. Raw files deleted after processing. | Laptop         |
 | Vault         | Better Stack managed PostgreSQL (Prague), private network only, owned by `apps/api`. Dev: local Postgres (Docker).                                                                                        | Santa's cloud  |
 | Agent tools   | `apps/api`: tool endpoints, each writes an `events` row                                                                                                                                                   | Santa's cloud  |
@@ -175,7 +174,6 @@ sequenceDiagram
 | Executor      | `apps/api`: plain TypeScript, detokenise → act → re-tokenise results                                                                                                                                      | Santa's cloud  |
 | Shared tables | Same Postgres as the vault, owned by `apps/api`: organisations, stock, requests, transfers, tasks, alerts, events. Tokens only. The control room polls `apps/api` every second.                           | Santa's cloud  |
 | Agents        | GPT-6.2 Sol (HQ, workshops), GPT-6 Luna (finance, background traffic), Grok (card contractor), Llama 3.1 8B via Ollama (Reindeer Co., on `santa-models`)                                                  | Cloud / laptop |
-| Santa's voice | Local TTS (Kokoro / Piper), because the reply contains the real name                                                                                                                                      | Laptop         |
 | Control room  | `apps/web` on the laptop, fullscreen on the projector. Spec: `specs/control-room-design/FEATURE_SPEC.draft.md`                                                                                            | Laptop         |
 | Observability | Ship `events` to Better Stack logs + an uptime monitor on the capture endpoint. "Even our logs are blind."                                                                                                | Better Stack   |
 
@@ -215,7 +213,7 @@ Vault only (Santa's cloud; local Postgres in dev):
 | Personalisation | `write_card(request_id, text_with_tokens)`                                                                                                                    |
 | Logistics       | `plan_route(request_id, zone, window)`                                                                                                                        |
 | Back office     | `book_cost(request_id, amount)`, `record_check(request_id, check, passed)`                                                                                    |
-| Executor        | `deliver(request_id)`: detokenises the card, address and reply, marks the gift under the tree, speaks                                                         |
+| Executor        | `deliver(request_id)`: moves the stock, marks the gift under the tree; real values only on the viewer read                                                    |
 
 Every tool call writes an `events` row automatically.
 
@@ -253,7 +251,7 @@ Stage line: "The vault lives in Santa's own cloud, in Prague. Not with any AI co
 | Anthropic        | Not on the demo path (kept for development)                                  |
 | ElevenLabs ~$100 | Not on the demo path (the spoken reply contains the real name)               |
 | Better Stack     | Santa's cloud: one small server + managed PostgreSQL for a day, logs, uptime |
-| Local            | Qwen2.5-VL 7B, Whisper large-v3-turbo, GLiNER, Llama 3.1 8B, Kokoro/Piper    |
+| Local            | Qwen2.5-VL 7B and Llama 3.1 8B (santa-models), GLiNER (laptop)               |
 
 Downloads: `pnpm models` (see `scripts/models.sh`).
 
@@ -272,10 +270,10 @@ Downloads: `pnpm models` (see `scripts/models.sh`).
 Fan-out modules:
 
 1. Capture page + Tailscale Funnel + shared secret
-2. Perception service (Whisper, Qwen-VL, GLiNER + regex)
+2. Perception service (Qwen-VL, GLiNER + regex)
 3. Vault + anonymise/reveal in `apps/api`
 4. Agent runner + tool layer, four lanes in parallel, four models
-5. Executor (`deliver`) + Santa's local voice
+5. Executor (`deliver`) + the delivery viewer endpoint
 6. Control room UI (graph, alert, event log, Grok split view, under-the-tree view, stat card)
 7. Seed data + background traffic script
 8. Pitch assets: drone clip, blindfolded elf-drone logo, trust-boundary slide, Žižek peek

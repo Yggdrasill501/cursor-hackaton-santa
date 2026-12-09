@@ -174,15 +174,12 @@ function AlertBar({ view }: { view: DemoView }) {
 }
 
 const CHECKS: { action: SystemAction; label: string }[] = [
-  {
-    action: "capture_received",
-    label: "Drone heard the child and read the letter",
-  },
+  { action: "capture_received", label: "Drone read the letter" },
   {
     action: "anonymised",
-    label: "Names replaced with tokens, on Santa's laptop",
+    label: "Names replaced with tokens, inside Santa's walls",
   },
-  { action: "raw_deleted", label: "Raw audio and photo deleted" },
+  { action: "raw_deleted", label: "Raw photo deleted" },
 ];
 
 function Letter({ view }: { view: DemoView }) {
@@ -276,7 +273,13 @@ function Reality({ view }: { view: DemoView }) {
         </p>
         {delivery ? (
           <>
-            <p className="text-lg leading-relaxed">{delivery.card_text}</p>
+            <p className="text-lg leading-relaxed">
+              {delivery.card_text ?? (
+                <span className="text-muted">
+                  No card: the card lane failed
+                </span>
+              )}
+            </p>
             <p className="mt-4 text-lg">
               <Real>{view.subjectName ?? "?"}</Real>:{" "}
               {delivery.item_name.toLowerCase()} ·{" "}

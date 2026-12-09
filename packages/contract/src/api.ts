@@ -68,10 +68,8 @@ export interface RevealResponse {
 export interface DeliveryReveal {
   request_id: number;
   item_name: string;
-  /** Detokenised card: "Dear Tomáš, ..." */
-  card_text: string;
-  /** Real last hop, e.g. "Vánoční 24, Brno". */
+  /** Detokenised card: "Dear Tomáš, ..."; null if the card lane failed. */
+  card_text: string | null;
+  /** Real last hop, e.g. "Vánoční 24, Brno"; the town alone, or the zone, when there is less. */
   place: string;
-  /** What Santa says; the laptop speaks it with local TTS. */
-  reply_text: string;
 }

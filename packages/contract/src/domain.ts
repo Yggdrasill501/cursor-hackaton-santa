@@ -151,8 +151,7 @@ export type SystemAction =
   | "lane_failed"
   | "model_fallback"
   | "alert_opened"
-  | "alert_resolved"
-  | "delivered";
+  | "alert_resolved";
 
 export type EventAction = ToolName | "deliver" | SystemAction;
 

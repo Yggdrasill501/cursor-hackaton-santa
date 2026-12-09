@@ -197,8 +197,7 @@ export type SystemAction =
   | "lane_failed"
   | "model_fallback"
   | "alert_opened"
-  | "alert_resolved"
-  | "delivered";
+  | "alert_resolved";
 export type EventAction = ToolName | "deliver" | SystemAction;
 export interface EventRow {
   id: number;
@@ -398,9 +397,8 @@ export interface DeliveryReveal {
   // GET /requests/:id/delivery
   request_id: number;
   item_name: string;
-  card_text: string; // detokenised card: "Dear Tomáš, ..."
-  place: string; // real last hop
-  reply_text: string; // what Santa says; the laptop speaks it with local TTS
+  card_text: string | null; // detokenised card: "Dear Tomáš, ..."; null if the card lane failed
+  place: string; // real last hop: "<street>, <town>", the town alone, or the zone
 }
 ```
 
