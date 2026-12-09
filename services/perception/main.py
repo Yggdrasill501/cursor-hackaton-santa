@@ -1,7 +1,9 @@
 """Perception service on the laptop (Santa's edge). Serves the elf-drone page; the letter photo stops here."""
 
+import asyncio
 import logging
 import os
+import time
 from contextlib import asynccontextmanager
 
 from env import load_root_env
@@ -12,6 +14,8 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 import capture
+import pipeline
+from perception import entities
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
@@ -26,6 +30,13 @@ async def lifespan(_app: FastAPI):
         log.warning(
             "CAPTURE_SECRET is not set to 4-8 digits: capture is disabled (503)"
         )
+    if not pipeline.intake_secret():
+        log.warning(
+            "INTAKE_SECRET is not set: every capture will fail with intake failed: 401"
+        )
+    started = time.monotonic()
+    await asyncio.to_thread(entities.load_model)
+    log.info("GLiNER loaded in %.1f s", time.monotonic() - started)
     yield
 
 

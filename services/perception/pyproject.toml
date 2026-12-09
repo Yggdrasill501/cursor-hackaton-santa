@@ -1,19 +1,24 @@
 [project]
 name = "perception"
 version = "0.0.0"
-description = "Local perception for Blinder: speech-to-text, letter reading, PII detection. Raw data never leaves this machine."
+description = "Perception for Blinder: reads the letter photo, detects PII, hands it to the vault. Raw data stays inside Santa's trust boundary."
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi>=0.115",
   "uvicorn[standard]>=0.32",
   "python-multipart>=0.0.20",
   "httpx>=0.28",
-  "faster-whisper>=1.1",
   "gliner>=0.2.21",
+  "pillow>=11",
+  "protobuf>=5",  # the mDeBERTa tokenizer GLiNER loads needs it
 ]
 
 [dependency-groups]
-dev = ["ruff>=0.8"]
+dev = ["ruff>=0.8", "pytest>=8"]
 
 [tool.uv]
 package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
