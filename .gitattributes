@@ -1,0 +1,4 @@
+# Keep design mockups and docs out of GitHub's language stats.
+specs/** linguist-documentation
+docs/** linguist-documentation
+packages/db/src/schema.ts linguist-generated
