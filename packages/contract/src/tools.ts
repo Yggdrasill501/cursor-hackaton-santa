@@ -97,7 +97,7 @@ export type JsonSchema =
     }
   | { type: "boolean"; description?: string };
 
-/** What Anthropic, xAI and Ollama accept as a tool's input schema. */
+/** What OpenAI, xAI and Ollama accept as a tool's input schema. */
 export interface JsonSchemaObject<K extends string = string> {
   type: "object";
   properties: Record<K, JsonSchema>;

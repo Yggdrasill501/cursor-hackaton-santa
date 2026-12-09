@@ -35,7 +35,7 @@ API_HOST=0.0.0.0
 API_WEB_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 # Ollama on santa-gpu over the private network (or the laptop's Tailscale address as a fallback).
 OLLAMA_HOST=http://10.20.0.3:11434
-ANTHROPIC_API_KEY=
+OPENAI_API_KEY=
 XAI_API_KEY=
 ENV
 fi

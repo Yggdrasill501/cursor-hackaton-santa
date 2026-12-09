@@ -46,7 +46,7 @@ export interface StockRow {
   updated_at: string;
 }
 
-export const MODEL_KEYS = ["sonnet", "haiku", "grok", "llama"] as const;
+export const MODEL_KEYS = ["sol", "luna", "grok", "llama"] as const;
 export type ModelKey = (typeof MODEL_KEYS)[number];
 
 export const LANE_NAMES = [

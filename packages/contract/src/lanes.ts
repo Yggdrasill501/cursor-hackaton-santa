@@ -3,8 +3,8 @@ import type { Token } from "./tokens";
 
 /** Provider model IDs are config in apps/api; the contract only knows these keys. */
 export const MODELS: Record<ModelKey, { label: string; local: boolean }> = {
-  sonnet: { label: "Claude Sonnet", local: false },
-  haiku: { label: "Claude Haiku", local: false },
+  sol: { label: "GPT-6.2 Sol", local: false },
+  luna: { label: "GPT-6 Luna", local: false },
   grok: { label: "Grok", local: false },
   llama: { label: "Llama 3.1 8B", local: true },
 };
@@ -18,23 +18,23 @@ export interface LaneConfig {
 }
 
 /**
- * Live letters. Requests with source "traffic" run every lane on "haiku".
+ * Live letters. Requests with source "traffic" run every lane on "luna".
  * The stock lane runs two agents: the home workshop proposes, the partner accepts.
  */
 export const LANES: Record<Lane, LaneConfig> = {
-  hq: { org: "santa-hq", model: "sonnet", fallback: null },
+  hq: { org: "santa-hq", model: "sol", fallback: null },
   stock: {
     org: "workshop-prague",
-    model: "sonnet",
+    model: "sol",
     fallback: null,
     partners: ["workshop-rovaniemi"],
   },
-  card: { org: "card-contractor", model: "grok", fallback: "sonnet" },
-  logistics: { org: "reindeer-co", model: "llama", fallback: "haiku" },
-  finance: { org: "mrs-claus-finance", model: "haiku", fallback: null },
+  card: { org: "card-contractor", model: "grok", fallback: "sol" },
+  logistics: { org: "reindeer-co", model: "llama", fallback: "luna" },
+  finance: { org: "mrs-claus-finance", model: "luna", fallback: null },
 };
 
-export const TRAFFIC_MODEL: ModelKey = "haiku";
+export const TRAFFIC_MODEL: ModelKey = "luna";
 
 /** Built by the tool layer in create_order and stored in tasks.input. The only data each lane gets. */
 export interface LaneBriefs {

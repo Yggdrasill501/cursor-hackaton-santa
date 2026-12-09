@@ -28,7 +28,7 @@ Every module after this one (perception, vault, agent runtime, executor, control
 | Deliver              | Automatic. When all four tasks of a request are `done`, the runner calls the executor's `deliver`. One button (the drone capture) starts the whole chain.                                                                                                                                                                   |
 | "0 names seen"       | Computed by a real scan, not hardcoded. `apps/api` searches the request's shared rows for every vault `real_value` and reports the count.                                                                                                                                                                                   |
 | Polling              | Separate endpoints per resource, polled every second by the control room. Tokens only. Real values come only from viewer endpoints, called through a Next.js route handler so the viewer key stays on the server.                                                                                                           |
-| Model keys           | The contract knows `sonnet`, `haiku`, `grok` and `llama`. Provider model IDs (e.g. `claude-sonnet-5-5`, the xAI model name, `llama3.1:8b`) are config in `apps/api`, owned by the agent-runtime spec.                                                                                                                       |
+| Model keys           | The contract knows `sol`, `luna`, `grok` and `llama`. Provider model IDs (`gpt-6.2-sol`, `gpt-6-luna`, `grok-4.20-0309-non-reasoning`, `llama3.1:8b`) are config in `apps/api`, owned by the agent-runtime spec.                                                                                                            |
 
 ## 1. Tokens (`packages/contract/src/tokens.ts`)
 
@@ -119,9 +119,9 @@ export interface StockRow {
 }
 // available = qty - reserved
 
-export type ModelKey = "sonnet" | "haiku" | "grok" | "llama";
+export type ModelKey = "sol" | "luna" | "grok" | "llama";
 export const MODELS: Record<ModelKey, { label: string; local: boolean }>;
-// sonnet "Claude Sonnet", haiku "Claude Haiku", grok "Grok", llama "Llama 3.1 8B" (local: true)
+// sol "GPT-6.2 Sol", luna "GPT-6 Luna", grok "Grok", llama "Llama 3.1 8B" (local: true)
 
 export type Lane = "hq" | "stock" | "card" | "logistics" | "finance";
 export type TaskLane = Exclude<Lane, "hq">; // one task row per TaskLane per request
@@ -227,21 +227,21 @@ export const LANES: Record<
   Lane,
   { org: OrgId; model: ModelKey; fallback: ModelKey | null; partners?: OrgId[] }
 > = {
-  hq: { org: "santa-hq", model: "sonnet", fallback: null },
+  hq: { org: "santa-hq", model: "sol", fallback: null },
   stock: {
     org: "workshop-prague",
-    model: "sonnet",
+    model: "sol",
     fallback: null,
     partners: ["workshop-rovaniemi"],
   },
-  card: { org: "card-contractor", model: "grok", fallback: "sonnet" },
-  logistics: { org: "reindeer-co", model: "llama", fallback: "haiku" },
-  finance: { org: "mrs-claus-finance", model: "haiku", fallback: null },
+  card: { org: "card-contractor", model: "grok", fallback: "sol" },
+  logistics: { org: "reindeer-co", model: "llama", fallback: "luna" },
+  finance: { org: "mrs-claus-finance", model: "luna", fallback: null },
 };
 ```
 
-- The stock lane runs two agents. The Workshop Prague agent proposes the transfer, and the runner then gives the Workshop Rovaniemi agent (also Sonnet, its own `ToolContext`) the proposal to accept.
-- Requests with `source = "traffic"` run every lane on `haiku`. `tasks.model` records the model that actually ran.
+- The stock lane runs two agents. The Workshop Prague agent proposes the transfer, and the runner then gives the Workshop Rovaniemi agent (also GPT-6.2 Sol, its own `ToolContext`) the proposal to accept.
+- Requests with `source = "traffic"` run every lane on `luna`. `tasks.model` records the model that actually ran.
 - When a fallback happens, the task and its events get `model = <fallback>`, `fallback_from = <original>`, plus a `model_fallback` event. The UI labels it honestly.
 
 ### Lane briefs and outputs
@@ -295,7 +295,7 @@ HQ has no task row. It works from `request_id` and reads the letter with `get_re
 
 ## 3. Tool schemas (`packages/contract/src/tools.ts`)
 
-Each tool has a TypeScript input/output type and a JSON Schema in `TOOL_DEFS`. Anthropic, xAI and Ollama all accept JSON Schema tool definitions as they are. A contract test checks that `TOOL_DEFS` covers every `ToolName`.
+Each tool has a TypeScript input/output type and a JSON Schema in `TOOL_DEFS`. OpenAI, xAI and Ollama all accept JSON Schema tool definitions as they are. A contract test checks that `TOOL_DEFS` covers every `ToolName`.
 
 ```ts
 export interface ToolContext {
@@ -474,8 +474,8 @@ CREATE TABLE tasks (
   request_id    integer NOT NULL REFERENCES requests(id) ON DELETE CASCADE,
   lane          text NOT NULL CHECK (lane IN ('stock','card','logistics','finance')),
   org_id        text NOT NULL REFERENCES organisations(id),
-  model         text NOT NULL CHECK (model IN ('sonnet','haiku','grok','llama')),
-  fallback_from text CHECK (fallback_from IN ('sonnet','haiku','grok','llama')),
+  model         text NOT NULL CHECK (model IN ('sol','luna','grok','llama')),
+  fallback_from text CHECK (fallback_from IN ('sol','luna','grok','llama')),
   status        text NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','running','done','failed')),
   input         jsonb NOT NULL,
   output        jsonb,
@@ -507,8 +507,8 @@ CREATE TABLE events (
   lane          text CHECK (lane IN ('hq','stock','card','logistics','finance')),
   actor_kind    text NOT NULL CHECK (actor_kind IN ('agent','executor','system')),
   agent         text,
-  model         text CHECK (model IN ('sonnet','haiku','grok','llama')),
-  fallback_from text CHECK (fallback_from IN ('sonnet','haiku','grok','llama')),
+  model         text CHECK (model IN ('sol','luna','grok','llama')),
+  fallback_from text CHECK (fallback_from IN ('sol','luna','grok','llama')),
   action        text NOT NULL,
   saw_text      text,
   args          jsonb NOT NULL DEFAULT '{}',
