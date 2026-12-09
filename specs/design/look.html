@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blinder · look</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <style>
+      /* Blinder look: night blue, Palantir-like type and corners, the elf hat is the only red. */
+      :root {
+        --night: #02040a;
+        --surface: #070b16;
+        --surface-2: #0c1221;
+        --line: #131a2a;
+        --text: #eef2f8;
+        --muted: #7d899e;
+        --hat: #e0262b;
+        --candle: #f4d58d;
+        --ok: #4fd1a1;
+
+        --font: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+        --radius: 2px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--night);
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 20px;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      .wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 40px;
+      }
+      section {
+        padding: 96px 0;
+        border-top: 1px solid var(--line);
+      }
+      .kicker {
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 20px;
+      }
+      h2 {
+        font-size: 40px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        margin-bottom: 40px;
+      }
+
+      /* Token = masked, cold. Real = warm. */
+      .tok,
+      .real {
+        font-family: var(--mono);
+        font-size: 0.9em;
+        padding: 1px 7px;
+        border-radius: var(--radius);
+        white-space: nowrap;
+      }
+      .tok {
+        background: var(--surface-2);
+        color: #c9d6ee;
+        box-shadow: inset 0 0 0 1px #222c42;
+      }
+      .real {
+        background: rgba(244, 213, 141, 0.1);
+        color: var(--candle);
+        box-shadow: inset 0 0 0 1px rgba(244, 213, 141, 0.4);
+      }
+
+      /* Snow */
+      .snow {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+      .snow i {
+        position: absolute;
+        top: -10px;
+        left: var(--x);
+        width: var(--s);
+        height: var(--s);
+        border-radius: 50%;
+        background: #fff;
+        opacity: var(--o, 0.5);
+        animation: fall var(--d) linear var(--t) infinite;
+      }
+      @keyframes fall {
+        25% {
+          transform: translate(18px, 27vh);
+        }
+        50% {
+          transform: translate(-6px, 55vh);
+        }
+        75% {
+          transform: translate(22px, 82vh);
+        }
+        to {
+          transform: translate(8px, 110vh);
+        }
+      }
+
+      /* Hero */
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        gap: 28px;
+        padding: 80px 0;
+        border-top: 0;
+      }
+      .hero .mark {
+        width: min(440px, 60vw);
+        color: var(--text);
+      }
+      .hero h1 {
+        font-size: 96px;
+        font-weight: 600;
+        letter-spacing: -0.045em;
+        line-height: 1;
+      }
+      .hero p {
+        font-size: 28px;
+        color: var(--muted);
+        letter-spacing: -0.01em;
+      }
+
+      /* The idea */
+      .idea {
+        display: grid;
+        grid-template-columns: 1fr 64px 1fr;
+        align-items: stretch;
+      }
+      .side {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        padding: 32px;
+      }
+      .side .label {
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 18px;
+      }
+      .side--real {
+        border-color: rgba(244, 213, 141, 0.35);
+      }
+      .side--real .label {
+        color: var(--candle);
+      }
+      .side p {
+        font-size: 26px;
+        line-height: 1.5;
+        letter-spacing: -0.01em;
+      }
+      .arrow {
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+        font-size: 28px;
+      }
+      .caption {
+        margin-top: 32px;
+        text-align: center;
+        font-size: 24px;
+        color: var(--muted);
+      }
+
+      /* Steps */
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1px;
+        background: var(--line);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      .step {
+        background: var(--surface);
+        padding: 28px 24px 32px;
+      }
+      .step .n {
+        font-family: var(--mono);
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .step h3 {
+        margin: 14px 0 8px;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .step p {
+        font-size: 17px;
+        color: var(--muted);
+      }
+
+      /* Components */
+      .components {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+      }
+      .card__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .card__body {
+        padding: 24px;
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        row-gap: 14px;
+      }
+      .card__body dt {
+        color: var(--muted);
+        font-size: 17px;
+        padding-top: 2px;
+      }
+      .card__body dd {
+        margin: 0;
+      }
+      .card__foot {
+        display: flex;
+        gap: 12px;
+        padding: 0 24px 24px;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 3px 10px;
+        border-radius: var(--radius);
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .badge::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .badge--ok {
+        color: var(--ok);
+        background: rgba(79, 209, 161, 0.1);
+      }
+      .badge--alert {
+        color: #ff6a62;
+        background: rgba(224, 38, 43, 0.14);
+      }
+      .badge--idle {
+        color: var(--muted);
+        background: var(--surface-2);
+      }
+      .btn {
+        font: inherit;
+        font-size: 17px;
+        font-weight: 500;
+        padding: 11px 20px;
+        border-radius: var(--radius);
+        border: 1px solid transparent;
+        cursor: pointer;
+      }
+      .btn--primary {
+        background: var(--text);
+        color: var(--night);
+      }
+      .btn--ghost {
+        background: transparent;
+        color: var(--text);
+        border-color: #2a3550;
+      }
+      .btn--danger {
+        background: var(--hat);
+        color: #fff;
+      }
+      .stack {
+        display: grid;
+        gap: 24px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+      .alert {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 20px;
+        border: 1px solid rgba(224, 38, 43, 0.5);
+        border-left: 3px solid var(--hat);
+        border-radius: var(--radius);
+        background: rgba(224, 38, 43, 0.08);
+        font-weight: 500;
+      }
+
+      /* Style */
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 16px;
+        margin-bottom: 56px;
+      }
+      .swatch div {
+        height: 96px;
+        border-radius: var(--radius);
+        border: 1px solid var(--line);
+      }
+      .swatch b {
+        display: block;
+        margin-top: 12px;
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .swatch span {
+        font-family: var(--mono);
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .type {
+        display: grid;
+        gap: 22px;
+      }
+      .type div {
+        display: grid;
+        grid-template-columns: 180px 1fr;
+        align-items: baseline;
+        border-top: 1px solid var(--line);
+        padding-top: 18px;
+      }
+      .type small {
+        font-family: var(--mono);
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      footer {
+        padding: 48px 0 64px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: var(--muted);
+        font-size: 16px;
+      }
+      footer svg {
+        width: 40px;
+        color: var(--text);
+      }
+
+      /* Logo motion */
+      .rotor {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: rotor 0.18s linear infinite alternate;
+      }
+      .rotor--r {
+        animation-delay: -0.09s;
+      }
+      .craft {
+        animation: hover 2.4s ease-in-out infinite;
+      }
+      @keyframes rotor {
+        to {
+          transform: scaleX(0.12);
+        }
+      }
+      @keyframes hover {
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <!-- Elf-drone mark (specs/logo/mark-animated.svg), cropped. Ink follows currentColor; the hat stays red. -->
+      <symbol id="mark" viewBox="24 96 464 324">
+        <g transform="translate(0 62)">
+          <g class="craft">
+            <g fill="currentColor">
+              <rect class="rotor" x="31" y="205" width="128" height="18" />
+              <rect class="rotor rotor--r" x="353" y="205" width="128" height="18" />
+            </g>
+            <g fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="square">
+              <polyline points="95,214 95,318 188,318" />
+              <polyline points="417,214 417,318 324,318" />
+            </g>
+            <g fill="currentColor">
+              <polygon points="190,262 128,226 190,306" />
+              <polygon points="322,262 384,226 322,306" />
+              <path
+                fill-rule="evenodd"
+                d="M188 254 H324 V344 H188 Z M234 299 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 Z"
+              />
+              <circle cx="256" cy="299" r="9" />
+            </g>
+            <polygon points="256,44 320,232 192,232" fill="#e0262b" />
+            <rect x="172" y="228" width="168" height="18" fill="currentColor" />
+          </g>
+        </g>
+      </symbol>
+    </svg>
+
+    <div class="snow" aria-hidden="true">
+      <i style="--x: 71.2%; --s: 4px; --d: 17s; --t: -6s; --o: 0.85"></i>
+      <i style="--x: 19.4%; --s: 5px; --d: 14s; --t: -11s; --o: 0.72"></i>
+      <i style="--x: 15.1%; --s: 5px; --d: 21s; --t: 0s; --o: 0.54"></i>
+      <i style="--x: 86.6%; --s: 5px; --d: 15s; --t: 0s; --o: 0.58"></i>
+      <i style="--x: 95.8%; --s: 5px; --d: 26s; --t: -21s; --o: 0.47"></i>
+      <i style="--x: 95.3%; --s: 2px; --d: 20s; --t: -19s; --o: 0.25"></i>
+      <i style="--x: 32.7%; --s: 3px; --d: 14s; --t: -8s; --o: 0.66"></i>
+      <i style="--x: 66.1%; --s: 2px; --d: 18s; --t: -10s; --o: 0.3"></i>
+      <i style="--x: 74.3%; --s: 3px; --d: 15s; --t: -7s; --o: 0.67"></i>
+      <i style="--x: 79.9%; --s: 3px; --d: 21s; --t: -8s; --o: 0.61"></i>
+      <i style="--x: 27.4%; --s: 2px; --d: 14s; --t: -9s; --o: 0.35"></i>
+      <i style="--x: 15.4%; --s: 2px; --d: 22s; --t: -15s; --o: 0.26"></i>
+      <i style="--x: 60.4%; --s: 2px; --d: 27s; --t: -16s; --o: 0.28"></i>
+      <i style="--x: 50.9%; --s: 2px; --d: 29s; --t: -25s; --o: 0.27"></i>
+      <i style="--x: 63.1%; --s: 3px; --d: 22s; --t: -20s; --o: 0.6"></i>
+      <i style="--x: 23.0%; --s: 2px; --d: 21s; --t: -12s; --o: 0.22"></i>
+      <i style="--x: 36.3%; --s: 3px; --d: 20s; --t: -5s; --o: 0.71"></i>
+      <i style="--x: 82.6%; --s: 3px; --d: 19s; --t: -11s; --o: 0.32"></i>
+      <i style="--x: 87.1%; --s: 5px; --d: 22s; --t: -14s; --o: 0.55"></i>
+      <i style="--x: 76.4%; --s: 2px; --d: 14s; --t: -5s; --o: 0.41"></i>
+      <i style="--x: 81.1%; --s: 4px; --d: 27s; --t: -18s; --o: 0.59"></i>
+      <i style="--x: 85.0%; --s: 2px; --d: 21s; --t: -9s; --o: 0.31"></i>
+      <i style="--x: 14.6%; --s: 5px; --d: 14s; --t: -12s; --o: 0.62"></i>
+      <i style="--x: 80.4%; --s: 3px; --d: 29s; --t: 0s; --o: 0.68"></i>
+      <i style="--x: 41.9%; --s: 5px; --d: 24s; --t: -9s; --o: 0.45"></i>
+      <i style="--x: 38.2%; --s: 3px; --d: 22s; --t: 0s; --o: 0.52"></i>
+      <i style="--x: 1.9%; --s: 3px; --d: 14s; --t: -2s; --o: 0.73"></i>
+      <i style="--x: 84.5%; --s: 4px; --d: 30s; --t: -6s; --o: 0.82"></i>
+      <i style="--x: 13.4%; --s: 2px; --d: 15s; --t: -2s; --o: 0.22"></i>
+      <i style="--x: 93.4%; --s: 4px; --d: 27s; --t: -1s; --o: 0.4"></i>
+      <i style="--x: 33.3%; --s: 3px; --d: 15s; --t: -5s; --o: 0.36"></i>
+      <i style="--x: 77.9%; --s: 2px; --d: 28s; --t: -15s; --o: 0.36"></i>
+      <i style="--x: 30.6%; --s: 5px; --d: 26s; --t: -14s; --o: 0.66"></i>
+      <i style="--x: 41.1%; --s: 5px; --d: 16s; --t: -10s; --o: 0.34"></i>
+      <i style="--x: 53.1%; --s: 2px; --d: 16s; --t: -14s; --o: 0.49"></i>
+      <i style="--x: 28.2%; --s: 2px; --d: 16s; --t: -7s; --o: 0.23"></i>
+      <i style="--x: 98.4%; --s: 5px; --d: 19s; --t: -8s; --o: 0.55"></i>
+      <i style="--x: 18.8%; --s: 3px; --d: 30s; --t: -25s; --o: 0.56"></i>
+      <i style="--x: 34.1%; --s: 3px; --d: 16s; --t: -1s; --o: 0.81"></i>
+      <i style="--x: 16.9%; --s: 2px; --d: 19s; --t: 0s; --o: 0.27"></i>
+      <i style="--x: 30.7%; --s: 5px; --d: 30s; --t: -7s; --o: 0.79"></i>
+      <i style="--x: 26.4%; --s: 3px; --d: 27s; --t: -17s; --o: 0.46"></i>
+      <i style="--x: 3.0%; --s: 3px; --d: 30s; --t: -9s; --o: 0.81"></i>
+      <i style="--x: 36.4%; --s: 2px; --d: 28s; --t: -12s; --o: 0.3"></i>
+      <i style="--x: 8.5%; --s: 3px; --d: 26s; --t: -11s; --o: 0.83"></i>
+      <i style="--x: 47.1%; --s: 3px; --d: 19s; --t: -1s; --o: 0.36"></i>
+      <i style="--x: 51.9%; --s: 3px; --d: 29s; --t: -26s; --o: 0.34"></i>
+      <i style="--x: 65.9%; --s: 2px; --d: 18s; --t: -11s; --o: 0.24"></i>
+      <i style="--x: 11.4%; --s: 4px; --d: 18s; --t: -16s; --o: 0.44"></i>
+      <i style="--x: 63.0%; --s: 3px; --d: 17s; --t: -8s; --o: 0.59"></i>
+      <i style="--x: 44.8%; --s: 2px; --d: 21s; --t: -18s; --o: 0.24"></i>
+      <i style="--x: 61.1%; --s: 2px; --d: 19s; --t: -15s; --o: 0.47"></i>
+      <i style="--x: 24.7%; --s: 3px; --d: 27s; --t: -4s; --o: 0.8"></i>
+      <i style="--x: 72.9%; --s: 4px; --d: 23s; --t: -3s; --o: 0.63"></i>
+      <i style="--x: 65.0%; --s: 3px; --d: 17s; --t: -7s; --o: 0.83"></i>
+      <i style="--x: 20.1%; --s: 2px; --d: 25s; --t: -7s; --o: 0.49"></i>
+      <i style="--x: 25.5%; --s: 3px; --d: 24s; --t: -17s; --o: 0.33"></i>
+      <i style="--x: 53.9%; --s: 3px; --d: 18s; --t: -15s; --o: 0.76"></i>
+      <i style="--x: 79.1%; --s: 5px; --d: 19s; --t: -5s; --o: 0.6"></i>
+      <i style="--x: 76.5%; --s: 2px; --d: 20s; --t: -4s; --o: 0.37"></i>
+      <i style="--x: 50.4%; --s: 4px; --d: 19s; --t: -14s; --o: 0.73"></i>
+      <i style="--x: 90.7%; --s: 4px; --d: 18s; --t: -5s; --o: 0.3"></i>
+      <i style="--x: 60.3%; --s: 3px; --d: 13s; --t: -2s; --o: 0.67"></i>
+      <i style="--x: 34.3%; --s: 3px; --d: 25s; --t: -6s; --o: 0.65"></i>
+      <i style="--x: 12.5%; --s: 3px; --d: 21s; --t: -6s; --o: 0.56"></i>
+      <i style="--x: 21.8%; --s: 3px; --d: 25s; --t: -4s; --o: 0.58"></i>
+      <i style="--x: 74.7%; --s: 4px; --d: 19s; --t: -16s; --o: 0.36"></i>
+      <i style="--x: 11.2%; --s: 2px; --d: 16s; --t: -11s; --o: 0.42"></i>
+      <i style="--x: 79.6%; --s: 2px; --d: 28s; --t: 0s; --o: 0.31"></i>
+      <i style="--x: 62.7%; --s: 3px; --d: 29s; --t: -29s; --o: 0.46"></i>
+      <i style="--x: 13.7%; --s: 3px; --d: 14s; --t: -3s; --o: 0.77"></i>
+      <i style="--x: 77.0%; --s: 3px; --d: 16s; --t: -10s; --o: 0.7"></i>
+      <i style="--x: 87.9%; --s: 2px; --d: 24s; --t: -7s; --o: 0.45"></i>
+      <i style="--x: 61.3%; --s: 3px; --d: 15s; --t: -1s; --o: 0.35"></i>
+      <i style="--x: 90.4%; --s: 3px; --d: 25s; --t: -13s; --o: 0.59"></i>
+      <i style="--x: 88.1%; --s: 3px; --d: 23s; --t: -23s; --o: 0.83"></i>
+      <i style="--x: 60.5%; --s: 3px; --d: 24s; --t: -5s; --o: 0.8"></i>
+      <i style="--x: 97.6%; --s: 2px; --d: 27s; --t: 0s; --o: 0.45"></i>
+      <i style="--x: 85.2%; --s: 2px; --d: 30s; --t: -25s; --o: 0.48"></i>
+      <i style="--x: 90.5%; --s: 3px; --d: 13s; --t: -4s; --o: 0.34"></i>
+      <i style="--x: 18.2%; --s: 3px; --d: 24s; --t: -5s; --o: 0.51"></i>
+      <i style="--x: 12.2%; --s: 4px; --d: 20s; --t: -3s; --o: 0.66"></i>
+      <i style="--x: 74.7%; --s: 3px; --d: 20s; --t: -20s; --o: 0.61"></i>
+      <i style="--x: 53.2%; --s: 5px; --d: 22s; --t: -4s; --o: 0.67"></i>
+      <i style="--x: 56.0%; --s: 2px; --d: 16s; --t: -7s; --o: 0.49"></i>
+      <i style="--x: 38.4%; --s: 4px; --d: 15s; --t: -13s; --o: 0.44"></i>
+      <i style="--x: 97.9%; --s: 3px; --d: 24s; --t: -6s; --o: 0.51"></i>
+      <i style="--x: 94.7%; --s: 2px; --d: 18s; --t: -14s; --o: 0.45"></i>
+      <i style="--x: 84.6%; --s: 3px; --d: 17s; --t: 0s; --o: 0.42"></i>
+      <i style="--x: 17.2%; --s: 3px; --d: 14s; --t: -10s; --o: 0.39"></i>
+    </div>
+
+    <main class="wrap">
+      <!-- 1. Who we are -->
+      <header class="hero">
+        <svg class="mark" viewBox="0 0 464 324" role="img" aria-label="Blinder logo: a drone wearing an elf hat">
+          <use href="#mark" />
+        </svg>
+        <h1>Blinder</h1>
+      </header>
+
+      <!-- 2. The idea -->
+      <section>
+        <p class="kicker">The idea</p>
+        <h2>Superintelligence that works for you without knowing who you are.</h2>
+        <div class="idea">
+          <div class="side">
+            <p class="label">What superintelligence sees</p>
+            <p>
+              "Dear Santa, I'm <span class="tok">Child_7</span> from <span class="tok">City_2</span>. I'd love a
+              red bike."
+            </p>
+          </div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="side side--real">
+            <p class="label">What really happens</p>
+            <p>A red bike is under <span class="real">Tomáš</span>'s tree in <span class="real">Brno</span>.</p>
+          </div>
+        </div>
+        <p class="caption">Superintelligence only knew <span class="tok">Child_7</span>.</p>
+      </section>
+
+      <!-- 3. The demo -->
+      <section>
+        <p class="kicker">The demo</p>
+        <h2>One letter, four steps.</h2>
+        <div class="steps">
+          <div class="step">
+            <span class="n">01</span>
+            <h3>The drone listens</h3>
+            <p>An elf-drone records the child and reads the letter.</p>
+          </div>
+          <div class="step">
+            <span class="n">02</span>
+            <h3>Names become tokens</h3>
+            <p>On Santa's laptop, <span class="real">Tomáš</span> becomes <span class="tok">Child_7</span>.</p>
+          </div>
+          <div class="step">
+            <span class="n">03</span>
+            <h3>Superintelligence works blind</h3>
+            <p>Six organisations and four models handle the request, seeing tokens only.</p>
+          </div>
+          <div class="step">
+            <span class="n">04</span>
+            <h3>Santa delivers</h3>
+            <p>Plain code swaps the real name back in. The bike arrives.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Building blocks -->
+      <section>
+        <p class="kicker">Building blocks</p>
+        <h2>Cards, buttons, status.</h2>
+        <div class="components">
+          <article class="card">
+            <div class="card__head">
+              <span>Request req_42</span>
+              <span class="badge badge--ok">Nice</span>
+            </div>
+            <dl class="card__body">
+              <dt>Child</dt>
+              <dd><span class="tok">Child_7</span></dd>
+              <dt>Wish</dt>
+              <dd>Red bike</dd>
+              <dt>Zone</dt>
+              <dd>CZ-South</dd>
+              <dt>Handled by</dt>
+              <dd>Claude, Grok, Llama</dd>
+            </dl>
+            <div class="card__foot">
+              <button class="btn btn--primary">Reveal name</button>
+              <button class="btn btn--ghost">Open log</button>
+            </div>
+          </article>
+
+          <div class="stack">
+            <div class="alert">
+              <span class="badge badge--alert">Alert</span>
+              Workshop Prague is out of red bikes
+            </div>
+            <div class="row">
+              <span class="badge badge--ok">Delivered</span>
+              <span class="badge badge--alert">Out of stock</span>
+              <span class="badge badge--idle">Waiting</span>
+            </div>
+            <div class="row">
+              <button class="btn btn--primary">Start demo</button>
+              <button class="btn btn--ghost">Reset</button>
+              <button class="btn btn--danger">Stop</button>
+            </div>
+            <div class="row">
+              <span class="tok">Child_7</span>
+              <span class="tok">City_2</span>
+              <span class="real">Tomáš</span>
+              <span class="real">Brno</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Style -->
+      <section>
+        <p class="kicker">Style</p>
+        <h2>Colours and type.</h2>
+        <div class="swatches">
+          <div class="swatch"><div style="background: #02040a"></div><b>Night</b><span>#02040a</span></div>
+          <div class="swatch"><div style="background: #070b16"></div><b>Surface</b><span>#070b16</span></div>
+          <div class="swatch"><div style="background: #eef2f8"></div><b>Snow</b><span>#eef2f8</span></div>
+          <div class="swatch"><div style="background: #e0262b"></div><b>Elf hat</b><span>#e0262b</span></div>
+          <div class="swatch"><div style="background: #f4d58d"></div><b>Candle</b><span>#f4d58d</span></div>
+          <div class="swatch"><div style="background: #4fd1a1"></div><b>OK</b><span>#4fd1a1</span></div>
+        </div>
+        <div class="type">
+          <div>
+            <small>Display 96</small>
+            <span style="font-size: 72px; font-weight: 600; letter-spacing: -0.045em; line-height: 1">Blinder</span>
+          </div>
+          <div>
+            <small>Heading 40</small>
+            <span style="font-size: 40px; font-weight: 600; letter-spacing: -0.03em">One letter, four steps.</span>
+          </div>
+          <div>
+            <small>Body 20</small>
+            <span>Inter Tight, close to Palantir's Alliance. Square 2px corners.</span>
+          </div>
+          <div>
+            <small>Token, mono</small>
+            <span><span class="tok">Child_7</span> &nbsp;JetBrains Mono, for tokens and IDs only.</span>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <svg viewBox="0 0 464 324" aria-hidden="true"><use href="#mark" /></svg>
+        Blinder · Cursor Hackathon Prague · 9 Dec 2026
+      </footer>
+    </main>
+  </body>
+</html>
