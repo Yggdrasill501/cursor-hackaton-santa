@@ -8,6 +8,8 @@ export async function viewerFetch(
   path: string,
   init: RequestInit = {},
 ): Promise<Response> {
+  // On Vercel the web service binding injects API_URL. Do not set it in the
+  // project environment; a project value would hide the binding.
   const base = process.env.API_URL;
   const key = process.env.VIEWER_SECRET;
   if (!base || !key) {

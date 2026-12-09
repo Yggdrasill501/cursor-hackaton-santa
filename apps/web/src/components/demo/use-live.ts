@@ -17,7 +17,13 @@ import { EMPTY_VIEW, type DemoView } from "./view";
 
 export type LiveStatus = "connecting" | "live" | "waiting" | "offline";
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+// Local dev has no public prefix: poll the API origin, or localhost:4000.
+// A production build with NEXT_PUBLIC_API_URL unset uses this host. vercel.json
+// sends /requests, /events, /tasks, /stats and /alerts to the api service.
+const API = (
+  process.env.NEXT_PUBLIC_API_URL ??
+  (process.env.NODE_ENV === "production" ? "" : "http://localhost:4000")
+).replace(/\/+$/, "");
 const POLL_MS = 1000;
 
 async function api<T>(path: string, signal: AbortSignal): Promise<T> {
@@ -120,8 +126,9 @@ export function useLive(enabled: boolean) {
           delivery,
           subjectName,
         });
-      } catch {
+      } catch (err) {
         if (signal.aborted) return;
+        console.warn("[live] poll failed", err);
         setStatus("offline");
       } finally {
         if (!signal.aborted) timer = setTimeout(tick, POLL_MS);

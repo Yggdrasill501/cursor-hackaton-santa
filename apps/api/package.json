@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --include ./src src/main.ts",
-    "start": "tsx src/main.ts",
+    "dev": "tsx watch --include ./src server.ts",
+    "start": "tsx server.ts",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
     "test": "tsx --test --test-concurrency=1 'src/**/*.test.ts'",
