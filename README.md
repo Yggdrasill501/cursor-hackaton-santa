@@ -33,7 +33,7 @@ Workers are swappable. The data is never seen.
 ## One letter
 
 <p align="center">
-  <img src="docs/readme/letter.svg" width="100%" alt="The page names Peter Theil, west st., NY. What leaves the walls is [[CHILD_7]], [[ADDRESS_1]], [[CITY_5]]. The sign-off Peter is the same token.">
+  <img src="docs/readme/letter.jpg" width="100%" alt="The handwritten page names Peter Theil, west st., NY. What leaves the walls is [[CHILD_7]], [[ADDRESS_1]], [[CITY_5]]. The sign-off Peter is the same token.">
 </p>
 
 The sign-off "Peter" is the same token as "Peter Theil". A first name is not a way out. The city becomes a token, and the route is planned against a zone, `US-East`, so the logistics model never holds a street. The photo is deleted after the local model has read it. There is no audio.
