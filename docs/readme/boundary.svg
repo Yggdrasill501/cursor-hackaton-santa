@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img">
+  <title>A photo enters the walls. Tokens leave. The name comes back once, in code with no model.</title>
+  <rect width="1200" height="340" fill="#070b16" />
+  <rect x="0.5" y="0.5" width="1199" height="339" fill="none" stroke="#243044" />
+
+  <rect x="36" y="36" width="300" height="268" fill="#0c1221" stroke="#243044" />
+  <text x="60" y="72" fill="#8b97ab" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" letter-spacing="2.4">OUTSIDE</text>
+  <text x="60" y="114" fill="#eef2f8" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="500">The drone</text>
+  <text x="60" y="168" fill="#c5cedb" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18">One photo in.</text>
+  <text x="60" y="200" fill="#c5cedb" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18">No audio.</text>
+  <text x="60" y="232" fill="#c5cedb" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18">Nothing kept.</text>
+
+  <line x1="348" y1="170" x2="392" y2="170" stroke="#8b97ab" stroke-width="1.5" />
+  <polygon points="392,164 404,170 392,176" fill="#8b97ab" />
+
+  <rect x="416" y="36" width="368" height="268" fill="#0c1221" stroke="#f4d58d" stroke-opacity="0.85" />
+  <text x="440" y="72" fill="#f4d58d" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" letter-spacing="2.4">YOUR WALLS</text>
+  <text x="440" y="114" fill="#eef2f8" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="500">Private cloud</text>
+  <text x="440" y="164" fill="#c5cedb" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18">Local models read the letter.</text>
+  <text x="440" y="196" fill="#c5cedb" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18">Names become tokens.</text>
+  <text x="440" y="228" fill="#c5cedb" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18">The photo is deleted.</text>
+  <text x="440" y="260" fill="#c5cedb" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18">The vault keeps the names.</text>
+
+  <line x1="796" y1="170" x2="840" y2="170" stroke="#8b97ab" stroke-width="1.5" />
+  <polygon points="840,164 852,170 840,176" fill="#8b97ab" />
+
+  <rect x="864" y="36" width="300" height="268" fill="#0c1221" stroke="#243044" />
+  <text x="888" y="72" fill="#8b97ab" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" letter-spacing="2.4">OUTSIDE</text>
+  <text x="888" y="114" fill="#eef2f8" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="500">Any model</text>
+  <text x="888" y="168" fill="#f4d58d" font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="18">[[CHILD_7]]</text>
+  <text x="888" y="204" fill="#c5cedb" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18">GPT, Grok, an agent.</text>
+  <text x="888" y="236" fill="#c5cedb" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18">Llama stays inside.</text>
+</svg>

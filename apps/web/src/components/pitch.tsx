@@ -3,6 +3,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { MODELS } from "@repo/contract";
+import Image from "next/image";
 import { Real, Tok, TokenText } from "./chips";
 import { StatusBadge } from "./demo/demo-slide";
 import { PREVIEW_STEPS, previewView } from "./demo/preview";
@@ -20,6 +21,7 @@ export const PITCH_CUES = [
   "ELVES",
   "LAYOFF",
   "A DRONE FOR EVERYONE",
+  "SCAN",
   "PRIVATE CLOUD",
   "BOTS",
   "AGENTIC FIRST",
@@ -31,10 +33,11 @@ const S = {
   elves: 1,
   layoff: 2,
   phone: 3,
-  cloud: 4,
-  bots: 5,
-  anyone: 6,
-  https: 7,
+  scan: 4,
+  cloud: 5,
+  bots: 6,
+  anyone: 7,
+  https: 8,
 } as const;
 
 /** Where the drone sits on each step: centre point and width. */
@@ -42,7 +45,8 @@ const DRONE: { x: string; y: string; w: number; o?: number }[] = [
   { x: "50%", y: "34%", w: 420 },
   { x: "76%", y: "44%", w: 380 },
   { x: "76%", y: "36%", w: 280 },
-  { x: "71%", y: "21%", w: 240 },
+  { x: "71%", y: "46%", w: 320 },
+  { x: "71%", y: "15%", w: 200 },
   { x: "8.5%", y: "50%", w: 190 },
   { x: "91%", y: "11%", w: 130 },
   { x: "91%", y: "11%", w: 130 },
@@ -118,7 +122,7 @@ export function PitchSlide({
         style={{ left: pos.x, top: pos.y, width: pos.w, opacity: pos.o ?? 1 }}
       >
         <Mark className="w-full" title={`${NAME} drone`} />
-        <Beam show={step === S.phone} />
+        <Beam show={step === S.scan} />
       </div>
 
       <Layer show={step === S.hero}>
@@ -138,8 +142,8 @@ export function PitchSlide({
         <Elves layoff={step === S.layoff} />
       </Layer>
 
-      <Layer show={step === S.phone}>
-        <Phone hasLetter={view.request !== null} />
+      <Layer show={step === S.phone || step === S.scan}>
+        <Phone scanned={step === S.scan} hasLetter={view.request !== null} />
       </Layer>
 
       <Layer show={step === S.cloud}>
@@ -309,7 +313,14 @@ const WATCH = [
   "Reads every letter",
 ];
 
-function Phone({ hasLetter }: { hasLetter: boolean }) {
+/** Step "A drone for everyone" leaves the right side empty; "scan" brings in the letter. */
+function Phone({
+  scanned,
+  hasLetter,
+}: {
+  scanned: boolean;
+  hasLetter: boolean;
+}) {
   return (
     <>
       <div className="absolute top-1/2 left-[7%] w-[44%] -translate-y-1/2">
@@ -327,32 +338,39 @@ function Phone({ hasLetter }: { hasLetter: boolean }) {
         </ul>
       </div>
 
-      <div className="absolute top-[42%] left-[71%] w-[520px] -translate-x-1/2">
+      <div
+        className={`absolute top-[33%] left-[71%] w-[430px] -translate-x-1/2 transition-all delay-300 duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          scanned
+            ? "translate-y-0 opacity-100"
+            : "pointer-events-none translate-y-10 opacity-0"
+        }`}
+      >
+        {/* The real prop letter, photographed on the phone (metadata stripped). */}
         <div
-          className="relative overflow-hidden rounded-xs bg-[#f3eee2] px-10 py-8 text-[#1d1b18] shadow-[0_30px_80px_-20px_#000]"
+          className="relative overflow-hidden rounded-xs shadow-[0_30px_80px_-20px_#000]"
           style={{ rotate: "-2deg" } as CSSProperties}
         >
-          <p className="font-serif text-[26px] leading-snug italic">
-            Dear Santa, my name is Peter Theil. I am 7 years old. I was nice
-            this year (I did talk about anti-christ a little). Please can I get
-            a Robotic toy army?
-          </p>
-          <p className="mt-4 text-right font-serif text-2xl italic">
-            Love, Peter
-          </p>
+          <Image
+            src="/prop-letter.jpg"
+            alt="Peter's handwritten letter to Santa"
+            width={751}
+            height={900}
+            priority
+            className="block h-auto w-full"
+          />
           <span
             aria-hidden
             className="animate-scan absolute inset-x-0 top-0 h-[3px] bg-[#e0262b] shadow-[0_0_24px_6px_#e0262b80]"
           />
         </div>
         <p
-          className={`mt-8 flex items-center gap-3 font-mono text-xl ${hasLetter ? "text-ok" : "text-muted"}`}
+          className={`mt-6 flex items-center gap-3 font-mono text-xl whitespace-nowrap ${hasLetter ? "text-ok" : "text-muted"}`}
         >
           <span
             className={`size-2.5 rounded-full ${hasLetter ? "bg-ok" : "bg-muted animate-blink"}`}
           />
           {hasLetter
-            ? "Letter received by Santa's private cloud"
+            ? "Received by Santa's private cloud"
             : "Waiting for the drone…"}
         </p>
       </div>

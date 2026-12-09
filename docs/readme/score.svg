@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 168" width="1200" height="168" role="img">
+  <title>6 organisations, 4 models, 0 names seen on a clean run.</title>
+  <rect width="1200" height="168" fill="#070b16" />
+  <rect x="0.5" y="0.5" width="1199" height="167" fill="none" stroke="#243044" />
+  <line x1="400" y1="36" x2="400" y2="132" stroke="#243044" />
+  <line x1="800" y1="36" x2="800" y2="132" stroke="#243044" />
+  <text x="200" y="78" text-anchor="middle" fill="#eef2f8" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="52" font-weight="500" letter-spacing="-1">6</text>
+  <text x="200" y="112" text-anchor="middle" fill="#8b97ab" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" letter-spacing="2.4">ORGANISATIONS</text>
+  <text x="600" y="78" text-anchor="middle" fill="#eef2f8" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="52" font-weight="500" letter-spacing="-1">4</text>
+  <text x="600" y="112" text-anchor="middle" fill="#8b97ab" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" letter-spacing="2.4">MODELS</text>
+  <text x="1000" y="78" text-anchor="middle" fill="#4fd1a1" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="52" font-weight="500" letter-spacing="-1">0</text>
+  <text x="1000" y="112" text-anchor="middle" fill="#8b97ab" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" letter-spacing="2.4">NAMES SEEN</text>
+</svg>

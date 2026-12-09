@@ -16,7 +16,12 @@
     "api": {
       "root": "apps/api",
       "framework": "fastify",
-      "entrypoint": "server.ts"
+      "entrypoint": "server.ts",
+      "functions": {
+        "server.ts": {
+          "maxDuration": "max"
+        }
+      }
     },
     "perception": {
       "root": "services/perception",

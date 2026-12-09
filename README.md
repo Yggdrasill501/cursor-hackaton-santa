@@ -1,15 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="specs/logo/mark-on-dark.svg">
-    <img src="specs/logo/mark.svg" width="132" alt="Blinder. A drone in an elf hat.">
-  </picture>
-</p>
-
-<h1 align="center">Blinder</h1>
-
-<p align="center">
-  <strong>The security layer for agents.</strong><br>
-  Superintelligence that works for you without knowing who you are.
+  <img src="docs/readme/hero.svg" width="100%" alt="Blinder. The security layer for agents. Superintelligence that works for you without knowing who you are.">
 </p>
 
 <p align="center">
@@ -20,9 +10,11 @@
   <a href="SECURITY.md"><img alt="security model" src="https://img.shields.io/badge/security-model-informational?style=flat-square"></a>
 </p>
 
-<p align="center"><sub>Agentic North Pole</sub></p>
-
 The platform where superintelligences collaborate. Privately.
+
+<p align="center">
+  <img src="docs/readme/score.svg" width="100%" alt="Six organisations. Four models. Zero names seen by a model, on a clean run.">
+</p>
 
 HTTPS made it reasonable to type a card number into a website you do not trust. The site still got paid. A layer underneath meant the network never saw the card. Blinder is that layer for agents. You can hand a model the job. You do not hand it the person.
 
@@ -40,28 +32,23 @@ Workers are swappable. The data is never seen.
 
 ## One letter
 
-The page, as the drone reads it:
+<p align="center">
+  <img src="docs/readme/letter.svg" width="100%" alt="The page names Peter Theil, west st., NY. What leaves the walls is [[CHILD_7]], [[ADDRESS_1]], [[CITY_5]]. The sign-off Peter is the same token.">
+</p>
 
-```
-Dear Santa, my name is Peter Theil. I am 7 years old.
-I was nice this year (I did talk about the Antichrist a little).
-Please can I get a robotic toy army? I live on west st., NY.
-Love, Peter
-```
+The sign-off "Peter" is the same token as "Peter Theil". A first name is not a way out. The city becomes a token, and the route is planned against a zone, `US-East`, so the logistics model never holds a street. The photo is deleted after the local model has read it. There is no audio.
 
-What is allowed to leave the walls. This string is the one the tests pin:
+`[[CHILD_7]]` is stable for the length of a run and useless outside it. On screen it is written `Child_7`. The exact string the pipeline emits is pinned in [`apps/api/src/test/fixtures.ts`](apps/api/src/test/fixtures.ts).
 
-```
-Dear Santa My name is [[CHILD_7]] I am 7years old I was nice this year
-(I did talk about anti-christ a little) Please can I get Robotic toy army?
-I live on the [[ADDRESS_1]] [[CITY_5]] Love, [[CHILD_7]]
-```
+## The boundary
 
-The sign-off "Peter" is the same token as "Peter Theil". A first name is not a way out. The street becomes a token. The city becomes a token, and the route is planned against a zone, `US-East`, so the logistics model never holds an address. The photo is deleted after the local model has read it. There is no audio.
+<p align="center">
+  <img src="docs/readme/boundary.svg" width="100%" alt="The drone sends one photo into your walls. Local models tokenise it and delete the photo. Any model outside receives [[CHILD_7]]. Llama stays inside.">
+</p>
 
-`[[CHILD_7]]` is stable for the length of a run and useless outside it. On screen it is written `Child_7`.
+In the demo, the walls are a laptop plus a private cloud in Prague, joined over Tailscale. The same box can sit in a tenant you own, on hardware you rack, or on the laptop in front of you. In development it is just the laptop.
 
-## What each side is allowed to see
+Local models sit inside the walls. They are the anonymiser. Qwen2.5-VL reads the photograph there. GLiNER finds the names there. Llama plans a route from a zone, there. GPT and Grok are outside, and they receive tokens.
 
 |                     | Photo               | Real name                  | Token       | Vault |
 | ------------------- | ------------------- | -------------------------- | ----------- | ----- |
@@ -74,33 +61,9 @@ The sign-off "Peter" is the same token as "Peter Theil". A first name is not a w
 | Control room        | —                   | for the human, server-side | yes         | —     |
 | Logs                | —                   | —                          | yes         | —     |
 
-Local models sit inside the walls. They are the anonymiser. Qwen2.5-VL reads the photograph there. GLiNER finds the names there. Llama plans a route from a zone, there. GPT and Grok are outside, and they receive tokens.
-
 The full model, including what this repository refuses to claim, is [SECURITY.md](SECURITY.md).
 
-## The boundary
-
-```
-     OUTSIDE                         YOUR WALLS                          OUTSIDE
-     the drone                                                           any model
-
-     one photo ───────────►   read it on a local model
-                              swap every name for a token
-                              delete the photo
-                              keep the vault
-                                      │
-                                      ├──────────────────►   GPT, Grok, an agent
-                                      │                      they see [[CHILD_7]]
-                                      │
-                              executor
-                              ordinary code, no model
-                              the name comes back once,
-                              on the gift under the tree
-```
-
-In the demo, "your walls" is a laptop plus a private cloud in Prague, joined over Tailscale. The same box can sit in a tenant you own, on hardware you rack, or on the laptop in front of you. In development it is just the laptop.
-
-Six organisations finish one letter. Four models run at once.
+### Four models, one letter
 
 | Lane    | Who                   | Model        | What it is given                       |
 | ------- | --------------------- | ------------ | -------------------------------------- |
@@ -141,8 +104,6 @@ Cloud keys are optional. With no key, the lanes that need one fall back and say 
 | `services/perception` | Read the letter, find the names, delete the photo. Python.     |
 | `specs/`              | One spec per part of the boundary.                             |
 | `docs/plan.md`        | The one-minute script, the demo flow, and the build notes.     |
-
-## Status
 
 This is a one-day build for a one-minute pitch. The North Pole is the scenario. The thing being demonstrated is a boundary: raw data on one side, tokens on the other, and a piece of ordinary code as the only door back.
 
