@@ -18,6 +18,19 @@
   --color-ok: #4fd1a1;
 
   --animate-blink: blink 1.4s ease-in-out infinite;
+  --animate-scan: scan 2.2s ease-in-out infinite alternate;
+  --animate-beam: beam 1.6s ease-in-out infinite;
+
+  @keyframes scan {
+    to {
+      top: calc(100% - 3px);
+    }
+  }
+  @keyframes beam {
+    50% {
+      filter: brightness(1.6);
+    }
+  }
 
   @keyframes blink {
     50% {

@@ -4,6 +4,7 @@ import { Mark } from "./mark";
 
 /** Change the name here once it's decided. */
 export const NAME = "Blinder";
+export const BY = "by Agentic North Pole";
 export const TAGLINE =
   "Superintelligence that works for you without knowing who you are.";
 
@@ -33,6 +34,7 @@ export function HeroSlide() {
       <h1 className="text-[96px] leading-none font-semibold tracking-[-0.045em]">
         {NAME}
       </h1>
+      <p className="text-muted -mt-4 text-3xl">{BY}</p>
     </div>
   );
 }
@@ -82,8 +84,9 @@ export function IdeaSlide() {
             What superintelligence sees
           </p>
           <p className="text-[26px] leading-normal tracking-[-0.01em]">
-            &ldquo;Dear Santa, I&apos;m <Tok>Child_7</Tok> from{" "}
-            <Tok>City_2</Tok>. I&apos;d love a red bike.&rdquo;
+            &ldquo;Dear Santa, my name is <Tok>Child_7</Tok>. Please can I get
+            Robotic toy army? I live on the <Tok>Address_1</Tok>{" "}
+            <Tok>City_5</Tok>.&rdquo;
           </p>
         </div>
         <div
@@ -97,8 +100,8 @@ export function IdeaSlide() {
             What really happens
           </p>
           <p className="text-[26px] leading-normal tracking-[-0.01em]">
-            A red bike is under <Real>Tomáš</Real>&apos;s tree in{" "}
-            <Real>Brno</Real>.
+            A robotic toy army is under <Real>Peter Theil</Real>&apos;s tree in{" "}
+            <Real>New York</Real>.
           </p>
         </div>
       </div>
@@ -118,6 +121,9 @@ export function FinalSlide() {
       </h2>
       <p className="text-muted text-2xl">
         Workers: swappable. <span className="text-snow">Data: never seen.</span>
+      </p>
+      <p className="text-muted text-xl">
+        {NAME} {BY}
       </p>
     </div>
   );

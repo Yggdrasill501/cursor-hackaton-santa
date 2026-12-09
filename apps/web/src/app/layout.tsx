@@ -13,7 +13,7 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Blinder",
+  title: "Blinder by Agentic North Pole",
   description:
     "Superintelligence that works for you without knowing who you are.",
 };

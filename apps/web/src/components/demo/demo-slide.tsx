@@ -71,7 +71,7 @@ export function DemoSlide({ active }: { active: boolean }) {
   );
 }
 
-function StatusBadge({
+export function StatusBadge({
   preview,
   status,
 }: {
