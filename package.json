@@ -27,7 +27,8 @@
     "demo:reset": "pnpm --filter @repo/db demo:reset",
     "perception:dev": "cd services/perception && uv run main.py",
     "models": "bash scripts/models.sh",
-    "deploy:cloud": "bash scripts/deploy-santa-cloud.sh"
+    "deploy:cloud": "bash scripts/deploy-santa-cloud.sh",
+    "traffic": "node scripts/traffic.mts"
   },
   "devDependencies": {
     "eslint": "^9",
